@@ -1,0 +1,375 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:jachwi_mate/main.dart';
+import 'package:jachwi_mate/domain.dart';
+
+const tofuSeasonings = [
+  {
+    'id': 10,
+    'name': '식용유',
+    'qty': 8,
+    'unit': 'ml',
+    'location': '실온',
+    'expiry': null,
+  },
+  {
+    'id': 11,
+    'name': '설탕',
+    'qty': 2,
+    'unit': 'g',
+    'location': '실온',
+    'expiry': null,
+  },
+  {
+    'id': 12,
+    'name': '다진 마늘',
+    'qty': 2,
+    'unit': 'g',
+    'location': '실온',
+    'expiry': null,
+  },
+  {
+    'id': 13,
+    'name': '참기름',
+    'qty': 4,
+    'unit': 'ml',
+    'location': '실온',
+    'expiry': null,
+  },
+];
+
+void main() {
+  final ingredientField = find.descendant(
+    of: find.byKey(const ValueKey('ingredient-select')),
+    matching: find.byType(TextField),
+  );
+  final amountField = find.byKey(const ValueKey('stock-amount'));
+  testWidgets('재고 등록·수정·삭제가 부족량과 추천 목록에 반영된다', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final today = DateTime.now();
+    final stock = <Map<String, Object?>>[
+      ...tofuSeasonings,
+      {
+        'id': 2,
+        'name': '대파',
+        'qty': 20,
+        'unit': 'g',
+        'location': '냉동',
+        'expiry': dateKey(today),
+      },
+      {
+        'id': 3,
+        'name': '간장',
+        'qty': 15,
+        'unit': 'ml',
+        'location': '실온',
+        'expiry': dateKey(today),
+      },
+      {
+        'id': 4,
+        'name': '두부',
+        'qty': 200,
+        'unit': 'g',
+        'location': '냉장',
+        'expiry': dateKey(DateTime(today.year, today.month, today.day - 1)),
+      },
+    ];
+    final client = MockClient((request) async {
+      if (request.method == 'GET') {
+        return http.Response.bytes(utf8.encode(jsonEncode(stock)), 200);
+      }
+      if (request.method == 'DELETE') {
+        expect(request.url.path, '/api/stock/1');
+        stock.removeWhere((row) => row['id'] == 1);
+        return http.Response('', 204);
+      }
+      final fields = request.bodyFields;
+      expect(fields['name'], '두부');
+      expect(fields['unit'], 'g');
+      expect(fields['expiry'], dateKey(DateTime.now()));
+      final row = {...fields, 'id': 1, 'qty': double.parse(fields['qty']!)};
+      if (request.method == 'POST') {
+        stock.add(row);
+      } else {
+        expect(request.method, 'PUT');
+        expect(request.url.path, '/api/stock/1');
+        stock[stock.indexWhere((row) => row['id'] == 1)] = row;
+      }
+      return http.Response('{}', 200);
+    });
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const KitchenApp());
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('재고 수정'), findsNWidgets(5));
+      await tester.tap(find.text('자세히 보기 (7개)'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('재고 수정'), findsNWidgets(7));
+      await tester.tap(find.text('접기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, '냉동'));
+      await tester.pumpAndSettle();
+      expect(find.text('대파 20g'), findsWidgets);
+      expect(find.byTooltip('재고 수정'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, '전체'));
+      await tester.pumpAndSettle();
+      final recommendation = find.widgetWithText(ActionChip, '간장 두부조림');
+      expect(recommendation, findsNothing);
+      await tester.tap(find.text('재료 등록'));
+      await tester.pumpAndSettle();
+      await tester.enterText(ingredientField, '두');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, '두부'));
+      await tester.pumpAndSettle();
+      await tester.enterText(amountField, '100');
+      await tester.tap(find.text('소비기한 선택 (선택 사항)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('확인'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+      expect(find.text('50g 부족'), findsOneWidget);
+      expect(recommendation, findsNothing);
+      final tofuStock = find.widgetWithText(ListTile, '두부 100g');
+      await tester.tap(
+        find.descendant(of: tofuStock, matching: find.byTooltip('재고 수정')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(amountField, '150');
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+      expect(recommendation, findsOneWidget);
+      expect(find.text('조리 가능'), findsOneWidget);
+      expect(find.text('유효 재고 150g'), findsOneWidget);
+      await tester.tap(recommendation);
+      await tester.pumpAndSettle();
+      expect(find.text('필수 재료'), findsOneWidget);
+      expect(find.text('간장 10ml'), findsOneWidget);
+      expect(find.text('조리 순서'), findsOneWidget);
+      expect(find.text('두부의 물기를 닦고 도톰하게 썹니다.'), findsOneWidget);
+      expect(find.text('YouTube에서 보기'), findsOneWidget);
+      expect(find.text('레시피 출처'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(recommendation, findsOneWidget);
+      final stockAfterEdit = find.ancestor(
+        of: find.textContaining('냉장 · 소비기한').last,
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(
+        find.descendant(of: stockAfterEdit, matching: find.byTooltip('재고 삭제')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('삭제'));
+      await tester.pumpAndSettle();
+      expect(recommendation, findsNothing);
+      expect(find.text('유효 재고 0g'), findsOneWidget);
+    }, () => client);
+  });
+
+  testWidgets('기한을 비운 간장은 D-day 없이 바로 조리 가능 목록에 반영된다', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final expiry = dateKey(DateTime.now());
+    final stock = <Map<String, Object?>>[
+      ...tofuSeasonings,
+      {
+        'id': 1,
+        'name': '두부',
+        'qty': 150,
+        'unit': 'g',
+        'location': '냉장',
+        'expiry': expiry,
+      },
+      {
+        'id': 2,
+        'name': '대파',
+        'qty': 20,
+        'unit': 'g',
+        'location': '냉장',
+        'expiry': expiry,
+      },
+      {
+        'id': 4,
+        'name': '간장',
+        'qty': 200,
+        'unit': 'g',
+        'location': '냉장',
+        'expiry': null,
+      },
+    ];
+    final client = MockClient((request) async {
+      if (request.method == 'GET') {
+        return http.Response.bytes(utf8.encode(jsonEncode(stock)), 200);
+      }
+      final fields = request.bodyFields;
+      expect(fields['name'], '간장');
+      expect(fields['unit'], 'ml');
+      expect(fields['expiry'], '');
+      expect(request.method, 'POST');
+      stock.add({
+        ...fields,
+        'id': 3,
+        'expiry': null,
+        'qty': double.parse(fields['qty']!),
+      });
+      return http.Response('{}', 200);
+    });
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const KitchenApp());
+      await tester.pumpAndSettle();
+      final recommendation = find.widgetWithText(ActionChip, '간장 두부조림');
+      expect(recommendation, findsNothing);
+      expect(find.textContaining('등록 단위 g · 필요 단위 ml'), findsOneWidget);
+      await tester.tap(find.text('재료 등록'));
+      await tester.pumpAndSettle();
+      await tester.enterText(ingredientField, '간');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, '간장'));
+      await tester.pumpAndSettle();
+      await tester.enterText(amountField, '15');
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+      expect(recommendation, findsOneWidget);
+      final soyStock = find.widgetWithText(ListTile, '간장 15ml').first;
+      expect(
+        find.descendant(of: soyStock, matching: find.text('냉장 · 소비기한 미설정')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: soyStock, matching: find.textContaining('D-day')),
+        findsNothing,
+      );
+      expect(find.text('유효 재고 15ml'), findsOneWidget);
+    }, () => client);
+  });
+
+  testWidgets('까나리액젓을 검색해 선택하면 ml 단위로 등록된다', (tester) async {
+    final client = MockClient((request) async {
+      if (request.method == 'GET') return http.Response('[]', 200);
+      expect(request.bodyFields, containsPair('name', '까나리액젓'));
+      expect(request.bodyFields, containsPair('qty', '30'));
+      expect(request.bodyFields, containsPair('unit', 'ml'));
+      expect(request.bodyFields, containsPair('expiry', ''));
+      return http.Response('{}', 201);
+    });
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const KitchenApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('재료 등록'));
+      await tester.pumpAndSettle();
+      await tester.enterText(ingredientField, '액젓');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(MenuItemButton, '멸치액젓'), findsOneWidget);
+      expect(find.widgetWithText(MenuItemButton, '두부'), findsNothing);
+      await tester.tap(find.widgetWithText(MenuItemButton, '까나리액젓'));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(ingredientField);
+      expect(field.controller!.text, '까나리액젓');
+      final unit = tester.widget<DropdownButton<String>>(
+        find.byKey(const ValueKey('stock-unit')),
+      );
+      expect(unit.value, 'ml');
+      await tester.enterText(amountField, '30');
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+      expect(amountField, findsNothing);
+    }, () => client);
+  });
+
+  testWidgets('간장 달걀밥 조리 확인에서 사용량을 저장하고 냉장고와 챗봇을 갱신한다', (tester) async {
+    tester.view.physicalSize = const Size(800, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final stock = [
+      {
+        'id': 1,
+        'name': '밥',
+        'qty': 180,
+        'unit': 'g',
+        'location': '냉장',
+        'expiry': null,
+      },
+      {
+        'id': 2,
+        'name': '달걀',
+        'qty': 2,
+        'unit': '개',
+        'location': '냉장',
+        'expiry': null,
+      },
+      {
+        'id': 3,
+        'name': '간장',
+        'qty': 25,
+        'unit': 'ml',
+        'location': '실온',
+        'expiry': null,
+      },
+    ];
+    var cooked = 0;
+    final client = MockClient((request) async {
+      if (request.method == 'GET') {
+        return http.Response.bytes(utf8.encode(jsonEncode(stock)), 200);
+      }
+      expect(request.url.path, '/api/stock/cook');
+      expect(request.method, 'POST');
+      expect(request.bodyFields, containsPair('name.0', '달걀'));
+      expect(request.bodyFields, containsPair('qty.0', '1'));
+      expect(request.bodyFields, containsPair('count', '3'));
+      expect(request.bodyFields['operation'], matches(r'^[0-9a-f]{32}$'));
+      cooked++;
+      stock[0]['qty'] = 0;
+      stock[1]['qty'] = 1;
+      stock[2]['qty'] = 0;
+      return http.Response('', 204);
+    });
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const KitchenApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ActionChip, '간장 달걀밥'));
+      await tester.pumpAndSettle();
+      expect(find.text('필수 재료'), findsOneWidget);
+      expect(find.text('선택 재료 예시 · 참기름, 버터, 통깨'), findsOneWidget);
+      expect(
+        find.textContaining('선택 재료와 넣는 방법은 조리 영상을 참고하세요.'),
+        findsOneWidget,
+      );
+      expect(find.text('충족'), findsNWidgets(3));
+      expect(find.textContaining('부족'), findsNothing);
+      await tester.tap(find.text('조리하기'));
+      await tester.pumpAndSettle();
+      final eggInput = find.ancestor(
+        of: find.text('달걀 사용량'),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(eggInput, '1');
+      await tester.pump();
+      expect(find.text('현재 2개 → 차감 후 1개'), findsOneWidget);
+      await tester.tap(find.text('조리 완료·재고 차감'));
+      await tester.pumpAndSettle();
+      expect(cooked, 1);
+      expect(find.widgetWithText(ListTile, '달걀 1개'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, '간장 달걀밥'), findsNothing);
+
+      await tester.tap(find.byTooltip('음식 챗봇'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '파이썬 코드 작성해 줘');
+      await tester.tap(find.byTooltip('보내기'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('음식과 요리에 관한 질문만'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '간장 계란밥 만드는 법');
+      await tester.tap(find.byTooltip('보내기'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('부족한 재료'), findsOneWidget);
+    }, () => client);
+  });
+}

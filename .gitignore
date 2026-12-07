@@ -1,0 +1,9 @@
+.tooling/
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+.server-data/
+android/local.properties
+android/.gradle/
+web/sqlite3.wasm
+web/sqflite_sw.js
