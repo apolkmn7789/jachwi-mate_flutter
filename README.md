@@ -2,6 +2,14 @@
 
 프로젝트 루트에서 터미널 두 개를 엽니다. 서버에는 JDK 21, 웹 앱에는 Flutter SDK와 Chrome이 필요합니다.
 
+음식 챗봇은 Gemini API를 사용합니다. 첫 번째 터미널에서 아래 명령으로 발급받은 키를 입력한 다음 서버를 시작합니다. 기존 서버가 실행 중이면 `Ctrl+C`로 종료한 뒤 다시 시작합니다.
+
+```powershell
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Gemini API key' -AsSecureString)).Password
+```
+
+키는 현재 터미널에 저장되고 Java 서버에 전달됩니다. 모델은 `gemini-3.1-flash-lite`이며 사용량은 Google AI Studio 프로젝트의 한도를 따릅니다.
+
 첫 번째 터미널에서 Java 재고 서버를 시작합니다.
 
 ```powershell
@@ -39,3 +47,5 @@ java -m jdk.httpserver -p 7357 -d (Resolve-Path build/web).Path
 **저장소** — 재고와 조리 차감 요청은 `.server-data/stock.sqlite`에 저장됩니다. 처음 실행할 때 같은 폴더의 기존 `stock.xml`이 있으면 재고를 한 번 가져옵니다. 시작 스크립트는 SQLite JDBC 드라이버를 처음에 내려받고 해시를 확인합니다.
 
 **서버 설정** — 기본 주소는 `http://127.0.0.1:8787/api/stock`입니다. Java는 `HOST`, `PORT`, `STOCK_DB`, `APP_ORIGIN` 환경 변수를 읽습니다. Flutter는 `--dart-define=API_BASE_URL=http://서버주소:포트`로 API 주소를 바꿀 수 있습니다.
+
+서버 진입점은 `server/src/jachwimate/Server.java`입니다. 같은 폴더의 `stock/`은 재고 API와 SQLite, `chat/`은 챗봇 API와 Gemini 호출, `http/`는 공통 HTTP 처리를 담당합니다.

@@ -10,12 +10,14 @@ class CookingPage extends StatefulWidget {
   const CookingPage({
     super.key,
     required this.recipe,
+    required this.onAddMissing,
     required this.match,
     this.recipeSource,
     this.optionalIngredients = const [],
     required this.cookEndpoint,
   });
 
+  final Future<bool> Function() onAddMissing;
   final Recipe recipe;
   final RecipeMatch match;
   final String? recipeSource;
@@ -27,6 +29,7 @@ class CookingPage extends StatefulWidget {
 }
 
 class _CookingPageState extends State<CookingPage> {
+  bool adding = false;
   YoutubePlayerController? player;
   late final videoId = youtubeId(widget.recipe.video ?? '');
 
@@ -132,8 +135,14 @@ class _CookingPageState extends State<CookingPage> {
                         onPressed: () => setState(() {
                           player = YoutubePlayerController.fromVideoId(
                             videoId: id,
-                            params: const YoutubePlayerParams(
+                            params: YoutubePlayerParams(
                               showControls: true,
+                              origin:
+                                  !kIsWeb &&
+                                      defaultTargetPlatform ==
+                                          TargetPlatform.android
+                                  ? 'https://www.youtube-nocookie.com'
+                                  : 'https://www.youtube.com',
                             ),
                           );
                         }),
@@ -179,6 +188,22 @@ class _CookingPageState extends State<CookingPage> {
                     child: Text(
                       '선택 재료 예시 · ${widget.optionalIngredients.join(', ')}',
                     ),
+                  ),
+                if (!match.ready)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.add_shopping_cart),
+                    label: const Text('부족한 재료 담기'),
+                    onPressed: adding
+                        ? null
+                        : () async {
+                            setState(() => adding = true);
+                            final added = await widget.onAddMissing();
+                            if (!mounted) return;
+                            setState(() => adding = false);
+                            if (added &&
+                                ModalRoute.of(context)?.isCurrent == true)
+                              Navigator.pop(context);
+                          },
                   ),
                 for (final row in match.rows)
                   ListTile(

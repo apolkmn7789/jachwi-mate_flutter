@@ -8,6 +8,8 @@ import 'domain.dart';
 import 'cooking_page.dart';
 import 'food_chat.dart';
 import 'seed.dart';
+import 'shopping_page.dart';
+import 'use_up_view.dart';
 
 void main() => runApp(const KitchenApp());
 
@@ -38,6 +40,8 @@ class FridgePage extends StatefulWidget {
   State<FridgePage> createState() => _FridgePageState();
 }
 
+enum CookingMode { ready, useUp, all }
+
 class _FridgePageState extends State<FridgePage> {
   final endpoint = Uri.parse('$serverUrl/api/stock');
   final recipeNeeds = [
@@ -55,6 +59,35 @@ class _FridgePageState extends State<FridgePage> {
   bool busy = true;
   bool showAllStock = false;
   int recipeIndex = 1;
+  int tab = 0;
+  CookingMode cookingMode = CookingMode.ready;
+  bool adding = false;
+  Uri get shoppingEndpoint => endpoint.replace(path: '/api/shopping');
+
+  Future<bool> addMissing(RecipeMatch match) async {
+    if (adding) return false;
+    setState(() => adding = true);
+    try {
+      await addToBasket(shoppingEndpoint, [
+        for (final row in match.rows)
+          if (row.missing > 0) row.need.withQty(row.missing),
+      ]);
+      if (!mounted) return false;
+      setState(() => tab = 2);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('부족한 재료를 장바구니에 담았어요.')));
+      return true;
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('장바구니에 담지 못했어요. 다시 시도해 주세요.')),
+        );
+      return false;
+    } finally {
+      if (mounted) setState(() => adding = false);
+    }
+  }
 
   @override
   void initState() {
@@ -135,6 +168,7 @@ class _FridgePageState extends State<FridgePage> {
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => CookingPage(
+          onAddMissing: () => addMissing(match),
           recipe: recipe,
           match: match,
           recipeSource: starterRecipeSources[recipe.title],
@@ -240,201 +274,263 @@ class _FridgePageState extends State<FridgePage> {
         ? visibleStock
         : visibleStock.take(previewLimit);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('자취메이트'),
-        actions: [
-          IconButton(
-            tooltip: '음식 챗봇',
-            icon: const Icon(Icons.chat_bubble_outline),
-            onPressed: busy || error != null
-                ? null
-                : () {
-                    ScaffoldMessenger.of(context).removeCurrentSnackBar();
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => FoodChatPage(
-                          stock: normalized,
-                          recipes: List.generate(
-                            starterRecipes.length,
-                            recipeAt,
-                          ),
-                          messages: chatMessages,
-                        ),
-                      ),
-                    );
-                  },
+      appBar: tab == 3
+          ? null
+          : AppBar(
+              title: Text(['자취메이트', '요리', '장바구니'][tab]),
+              actions: [
+                if (tab != 2)
+                  IconButton(
+                    onPressed: busy ? null : load,
+                    tooltip: '새로고침',
+                    icon: const Icon(Icons.refresh),
+                  ),
+              ],
+            ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (i) {
+          ScaffoldMessenger.of(context).removeCurrentSnackBar();
+          setState(() => tab = i);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.kitchen_outlined),
+            label: '냉장고',
           ),
-          IconButton(
-            onPressed: busy ? null : load,
-            tooltip: '새로고침',
-            icon: const Icon(Icons.refresh),
+          NavigationDestination(icon: Icon(Icons.restaurant_menu), label: '요리'),
+          NavigationDestination(
+            icon: Icon(Icons.shopping_basket_outlined),
+            label: '장바구니',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.chat_bubble_outline),
+            label: '챗봇',
           ),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: busy
-              ? const Center(child: CircularProgressIndicator())
-              : error != null
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(error!),
-                    TextButton(onPressed: load, child: const Text('다시 연결')),
-                  ],
-                )
-              : ListView(
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    Row(
+      body: IndexedStack(
+        index: tab == 3 ? 1 : 0,
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: tab == 2
+                  ? ShoppingPage(endpoint: shoppingEndpoint)
+                  : busy
+                  ? const Center(child: CircularProgressIndicator())
+                  : error != null
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: Text(
-                            '내 냉장고',
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                        ),
-                        FilledButton.icon(
-                          onPressed: () => edit(),
-                          icon: const Icon(Icons.add),
-                          label: const Text('재료 등록'),
-                        ),
+                        Text(error!),
+                        TextButton(onPressed: load, child: const Text('다시 연결')),
                       ],
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
+                    )
+                  : ListView(
+                      key: PageStorageKey(tab),
+                      padding: const EdgeInsets.all(20),
                       children: [
-                        for (final location in [null, ...locations])
-                          ChoiceChip(
-                            label: Text(location ?? '전체'),
-                            selected: locationFilter == location,
-                            onSelected: (_) => setState(() {
-                              locationFilter = location;
-                              showAllStock = false;
-                            }),
-                          ),
-                      ],
-                    ),
-                    if (visibleStock.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 20),
-                        child: Text('등록한 재료가 아직 없어요.'),
-                      ),
-                    for (final s in displayedStock)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(s.amount.label),
-                        subtitle: Text(
-                          '${s.location} · ${s.expiry == null ? '소비기한 미설정' : '소비기한 ${s.expiry} · ${expiryLabel(s.expiry)}'}',
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              onPressed: () => edit(s),
-                              tooltip: '재고 수정',
-                              icon: const Icon(Icons.edit_outlined),
-                            ),
-                            IconButton(
-                              onPressed: () => deleteStock(s),
-                              tooltip: '재고 삭제',
-                              icon: const Icon(Icons.delete_outline),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (visibleStock.length > previewLimit)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () =>
-                              setState(() => showAllStock = !showAllStock),
-                          icon: Icon(
-                            showAllStock
-                                ? Icons.expand_less
-                                : Icons.expand_more,
-                          ),
-                          label: Text(
-                            showAllStock
-                                ? '접기'
-                                : '자세히 보기 (${visibleStock.length}개)',
-                          ),
-                        ),
-                      ),
-                    const Divider(height: 40),
-                    Text(
-                      '지금 만들 수 있는 요리',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    if (ready.isEmpty)
-                      const Text('현재 재고로 바로 만들 수 있는 요리가 없어요.')
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          for (final index in ready)
-                            ActionChip(
-                              avatar: const Icon(
-                                Icons.restaurant_menu_outlined,
+                        if (tab == 0) ...[
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '내 냉장고',
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.headlineSmall,
+                                ),
                               ),
-                              label: Text(starterRecipes[index].$1),
-                              onPressed: () =>
-                                  openRecipe(index, matches[index]),
-                            ),
-                        ],
-                      ),
-                    const SizedBox(height: 16),
-                    const Text('전체 레시피'),
-                    DropdownButton<int>(
-                      isExpanded: true,
-                      value: recipeIndex,
-                      items: [
-                        for (final index in ranked)
-                          DropdownMenuItem(
-                            value: index,
-                            child: Text(
-                              '${starterRecipes[index].$1} · ${matches[index].score}%',
-                            ),
+                              FilledButton.icon(
+                                onPressed: () => edit(),
+                                icon: const Icon(Icons.add),
+                                label: const Text('재료 등록'),
+                              ),
+                            ],
                           ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final location in [null, ...locations])
+                                ChoiceChip(
+                                  label: Text(location ?? '전체'),
+                                  selected: locationFilter == location,
+                                  onSelected: (_) => setState(() {
+                                    locationFilter = location;
+                                    showAllStock = false;
+                                  }),
+                                ),
+                            ],
+                          ),
+                          if (visibleStock.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 20),
+                              child: Text('등록한 재료가 아직 없어요.'),
+                            ),
+                          for (final s in displayedStock)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(s.amount.label),
+                              subtitle: Text(
+                                '${s.location} · ${s.expiry == null ? '소비기한 미설정' : '소비기한 ${s.expiry} · ${expiryLabel(s.expiry)}'}',
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    onPressed: () => edit(s),
+                                    tooltip: '재고 수정',
+                                    icon: const Icon(Icons.edit_outlined),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => deleteStock(s),
+                                    tooltip: '재고 삭제',
+                                    icon: const Icon(Icons.delete_outline),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          if (visibleStock.length > previewLimit)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: () => setState(
+                                  () => showAllStock = !showAllStock,
+                                ),
+                                icon: Icon(
+                                  showAllStock
+                                      ? Icons.expand_less
+                                      : Icons.expand_more,
+                                ),
+                                label: Text(
+                                  showAllStock
+                                      ? '접기'
+                                      : '자세히 보기 (${visibleStock.length}개)',
+                                ),
+                              ),
+                            ),
+                        ] else ...[
+                          SegmentedButton<CookingMode>(
+                            segments: const [
+                              ButtonSegment(
+                                value: CookingMode.ready,
+                                label: Text('지금 가능'),
+                              ),
+                              ButtonSegment(
+                                value: CookingMode.useUp,
+                                label: Text('재료 소진'),
+                              ),
+                              ButtonSegment(
+                                value: CookingMode.all,
+                                label: Text('전체 레시피'),
+                              ),
+                            ],
+                            showSelectedIcon: false,
+                            selected: {cookingMode},
+                            onSelectionChanged: (v) =>
+                                setState(() => cookingMode = v.single),
+                          ),
+                          const SizedBox(height: 20),
+                          if (cookingMode == CookingMode.useUp)
+                            UseUpView(
+                              stock: normalized,
+                              recipes: List.generate(matches.length, recipeAt),
+                              onOpen: (i) => openRecipe(i, matches[i]),
+                            )
+                          else if (cookingMode == CookingMode.ready) ...[
+                            Text(
+                              '지금 만들 수 있는 요리',
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            const SizedBox(height: 8),
+                            if (ready.isEmpty)
+                              const Text('현재 재고로 바로 만들 수 있는 요리가 없어요.')
+                            else
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  for (final index in ready)
+                                    ActionChip(
+                                      avatar: const Icon(
+                                        Icons.restaurant_menu_outlined,
+                                      ),
+                                      label: Text(starterRecipes[index].$1),
+                                      onPressed: () =>
+                                          openRecipe(index, matches[index]),
+                                    ),
+                                ],
+                              ),
+                          ] else ...[
+                            DropdownButton<int>(
+                              isExpanded: true,
+                              value: recipeIndex,
+                              items: [
+                                for (final index in ranked)
+                                  DropdownMenuItem(
+                                    value: index,
+                                    child: Text(
+                                      '${starterRecipes[index].$1} · ${matches[index].score}%',
+                                    ),
+                                  ),
+                              ],
+                              onChanged: (i) {
+                                if (i != null) setState(() => recipeIndex = i);
+                              },
+                            ),
+                            Text(
+                              '${recipe.$3}분 · ${recipe.$4} · 재료 일치율 ${match.score}%',
+                            ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                icon: const Icon(Icons.menu_book_outlined),
+                                label: const Text('레시피·영상 보기'),
+                                onPressed: () => openRecipe(recipeIndex, match),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              match.ready ? '조리 가능' : '부족한 재료가 있어요',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            if (!match.ready)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: OutlinedButton.icon(
+                                  onPressed: adding
+                                      ? null
+                                      : () => addMissing(match),
+                                  icon: const Icon(Icons.add_shopping_cart),
+                                  label: const Text('부족한 재료 담기'),
+                                ),
+                              ),
+                            for (final row in match.rows)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(row.need.label),
+                                subtitle: Text(
+                                  _stockMatchLabel(row, normalized),
+                                ),
+                                trailing: Text(
+                                  row.missing == 0
+                                      ? '충족'
+                                      : '${quantity(row.missing)}${row.need.unit} 부족',
+                                ),
+                              ),
+                          ],
+                        ],
                       ],
-                      onChanged: (i) {
-                        if (i != null) setState(() => recipeIndex = i);
-                      },
                     ),
-                    Text(
-                      '${recipe.$3}분 · ${recipe.$4} · 재료 일치율 ${match.score}%',
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.menu_book_outlined),
-                        label: const Text('레시피·영상 보기'),
-                        onPressed: () => openRecipe(recipeIndex, match),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      match.ready ? '조리 가능' : '부족한 재료가 있어요',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    for (final row in match.rows)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(row.need.label),
-                        subtitle: Text(_stockMatchLabel(row, normalized)),
-                        trailing: Text(
-                          row.missing == 0
-                              ? '충족'
-                              : '${quantity(row.missing)}${row.need.unit} 부족',
-                        ),
-                      ),
-                  ],
-                ),
-        ),
+            ),
+          ),
+          FoodChatPage(
+            endpoint: endpoint.replace(path: '/api/chat'),
+            messages: chatMessages,
+          ),
+        ],
       ),
     );
   }

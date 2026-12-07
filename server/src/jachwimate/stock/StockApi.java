@@ -1,9 +1,10 @@
+package jachwimate.stock;
+
 import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
+import com.google.gson.Gson;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,29 +13,20 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static jachwimate.http.ApiResponses.allowOrigin;
+import static jachwimate.http.ApiResponses.send;
 
 /** Single-household API backed by SQLite. */
-public class StockServer {
-    static final Path database = Path.of(System.getenv().getOrDefault("STOCK_DB", ".server-data/stock.sqlite")).toAbsolutePath();
-    static final String origin = System.getenv().getOrDefault("APP_ORIGIN", "http://localhost:7357");
+public final class StockApi {
+    public static final Path database = Path.of(System.getenv().getOrDefault("STOCK_DB", ".server-data/stock.sqlite")).toAbsolutePath();
     static final Set<String> units = Set.of("g", "kg", "ml", "L", "개");
     static final Map<String,String> aliases = Map.of("계란", "달걀", "파", "대파", "쌀밥", "밥", "참치캔", "참치");
     static final String stockColumns = "name,qty,unit,location,expiry";
     static Connection db;
 
-    public static void main(String[] args) throws IOException, SQLException {
+    public static void initialize() throws SQLException, IOException {
         Files.createDirectories(database.getParent());
         db = DriverManager.getConnection("jdbc:sqlite:" + database);
-        initialize();
-        var address = new InetSocketAddress(System.getenv().getOrDefault("HOST", "127.0.0.1"),
-                Integer.parseInt(System.getenv().getOrDefault("PORT", "8787")));
-        var server = HttpServer.create(address, 0);
-        server.createContext("/api/stock", StockServer::handle);
-        server.start();
-        System.out.println("Stock API listening on " + server.getAddress());
-    }
-
-    static void initialize() throws SQLException, IOException {
         try (var stmt = db.createStatement()) {
             stmt.execute("PRAGMA busy_timeout = 5000");
             stmt.execute("CREATE TABLE IF NOT EXISTS stock (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, qty REAL NOT NULL CHECK(qty >= 0), unit TEXT NOT NULL, location TEXT NOT NULL, expiry TEXT)");
@@ -97,7 +89,7 @@ public class StockServer {
         return fields;
     }
 
-    static String nameKey(String value) {
+    public static String nameKey(String value) {
         String key = value.toLowerCase(Locale.ROOT).replaceAll("(?U)\\s+", "");
         return aliases.getOrDefault(key, key);
     }
@@ -229,15 +221,11 @@ public class StockServer {
         });
     }
 
-    static void send(HttpExchange ex, int status, String body) throws IOException {
-        byte[] bytes = body.getBytes(UTF_8);
-        ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
-        ex.getResponseHeaders().set("Cache-Control", "no-store");
-        ex.sendResponseHeaders(status, bytes.length == 0 ? -1 : bytes.length);
-        if (bytes.length > 0) ex.getResponseBody().write(bytes);
+    public static synchronized String chatStock() throws SQLException {
+        return new Gson().toJson(stockRows(true).stream().limit(100).map(StockRow::item).toList());
     }
 
-    static void handle(HttpExchange ex) throws IOException {
+    public static void handle(HttpExchange ex) throws IOException {
         try (ex) {
             try { route(ex); }
             catch (IllegalArgumentException | java.time.DateTimeException invalid) {
@@ -250,11 +238,7 @@ public class StockServer {
     }
 
     static synchronized void route(HttpExchange ex) throws IOException, SQLException {
-        String source = ex.getRequestHeaders().getFirst("Origin");
-        if (source != null && !source.equals(origin)) { send(ex, 403, "{}"); return; }
-        ex.getResponseHeaders().set("Access-Control-Allow-Origin", origin);
-        ex.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-        ex.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type");
+        if (!allowOrigin(ex)) return;
         String path = ex.getRequestURI().getPath();
         boolean collection = path.equals("/api/stock");
         boolean cooking = path.equals("/api/stock/cook");
