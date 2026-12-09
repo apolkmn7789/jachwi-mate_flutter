@@ -22,7 +22,7 @@ public final class ApiResponses {
         if (source != null && !source.equals(origin)) { send(ex, 403, "{}"); return false; }
         ex.getResponseHeaders().set("Access-Control-Allow-Origin", origin);
         ex.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-        ex.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type");
+        ex.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, If-Match");
         return true;
     }
 }

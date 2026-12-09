@@ -6,7 +6,9 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import java.sql.*;
+import java.time.DateTimeException;
 import java.util.*;
+import jachwimate.stock.StockApi;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static jachwimate.http.ApiResponses.*;
 
@@ -20,6 +22,7 @@ public final class ShoppingApi implements HttpHandler {
             stmt.execute("PRAGMA busy_timeout=5000");
             stmt.execute("CREATE TABLE IF NOT EXISTS shopping(id INTEGER PRIMARY KEY, name TEXT NOT NULL, item_key TEXT NOT NULL, qty REAL NOT NULL, unit TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)");
             stmt.execute("CREATE UNIQUE INDEX IF NOT EXISTS shopping_pending ON shopping(item_key,unit) WHERE done=0");
+            stmt.execute("CREATE TABLE IF NOT EXISTS purchase_operations (id TEXT PRIMARY KEY, item_id INTEGER NOT NULL, payload TEXT NOT NULL)");
         }
     }
 
@@ -32,6 +35,62 @@ public final class ShoppingApi implements HttpHandler {
             stmt.setString(2,jachwimate.stock.StockApi.nameKey(name));
             stmt.setDouble(3,qty);
             stmt.setString(4,unit);
+        }
+    }
+
+    record Purchase(String operationId, Map<String,String> stock) {}
+
+    private int complete(long itemId, Purchase request) throws SQLException {
+        if (request == null || request.operationId() == null ||
+                !request.operationId().matches("[a-f0-9]{32}")) throw new IllegalArgumentException();
+        StockApi.Ingredient item = null;
+        if (request.stock() != null) {
+            var fields = new HashMap<>(request.stock());
+            fields.values().removeIf(Objects::isNull);
+            item = StockApi.Ingredient.parse(fields);
+            if (item.qty() <= 0 || item.baseQty().signum() == 0) throw new IllegalArgumentException();
+        }
+        String payload = json.toJson(item);
+        db.setAutoCommit(false);
+        try {
+            try (var op = db.prepareStatement("INSERT INTO purchase_operations(id,item_id,payload) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING")) {
+                op.setString(1, request.operationId());
+                op.setLong(2, itemId);
+                op.setString(3, payload);
+                if (op.executeUpdate() == 0) {
+                    try (var select = db.prepareStatement("SELECT item_id,payload FROM purchase_operations WHERE id=?")) {
+                        select.setString(1, request.operationId());
+                        try (var rs = select.executeQuery()) {
+                            boolean same = rs.next() && rs.getLong(1) == itemId && payload.equals(rs.getString(2));
+                            db.rollback();
+                            return same ? 204 : 409;
+                        }
+                    }
+                }
+            }
+            try (var finish = db.prepareStatement("UPDATE shopping SET done=1 WHERE id=? AND done=0 AND (? IS NULL OR item_key=?)")) {
+                String key = item == null ? null : StockApi.nameKey(item.name());
+                finish.setLong(1, itemId);
+                finish.setString(2, key);
+                finish.setString(3, key);
+                if (finish.executeUpdate() == 0) {
+                    db.rollback();
+                    return 409;
+                }
+            }
+            if (item != null) {
+                try (var insert = db.prepareStatement("INSERT INTO stock(name,qty,unit,location,expiry) VALUES(?,?,?,?,?)")) {
+                    item.bind(insert);
+                    insert.executeUpdate();
+                }
+            }
+            db.commit();
+            return 204;
+        } catch (SQLException | RuntimeException failure) {
+            db.rollback();
+            throw failure;
+        } finally {
+            db.setAutoCommit(true);
         }
     }
 
@@ -63,11 +122,18 @@ public final class ShoppingApi implements HttpHandler {
             var path = ex.getRequestURI().getPath();
             boolean collection = path.equals("/api/shopping");
             boolean details = path.matches("/api/shopping/[1-9][0-9]*/details");
-            if (!details && !collection && !path.matches("/api/shopping/[1-9][0-9]*")) { send(ex,404,"{}"); return; }
+            boolean purchase = path.matches("/api/shopping/[1-9][0-9]*/complete");
+            if (!purchase && !details && !collection && !path.matches("/api/shopping/[1-9][0-9]*")) { send(ex,404,"{}"); return; }
             String method = ex.getRequestMethod();
             try {
                 if (method.equals("OPTIONS")) { send(ex,204,""); return; }
-                if (details) {
+                if (purchase) {
+                    if (!method.equals("POST")) { send(ex,405,"{}"); return; }
+                    byte[] body = ex.getRequestBody().readNBytes(4097);
+                    if (body.length > 4096) { send(ex,413,"{}"); return; }
+                    Purchase request = json.fromJson(new String(body,UTF_8), Purchase.class);
+                    send(ex,complete(Long.parseLong(path.split("/")[3]), request),"");
+                } else if (details) {
                     if (!method.equals("PUT")) { send(ex,405,"{}"); return; }
                     var body = ex.getRequestBody().readNBytes(4097);
                     if (body.length > 4096) { send(ex,413,"{}"); return; }
@@ -98,7 +164,7 @@ public final class ShoppingApi implements HttpHandler {
                     }
                     send(ex,204,"");
                 } else send(ex,405,"{}");
-            } catch (IllegalArgumentException | JsonParseException invalid) { send(ex,400,"{}"); }
+            } catch (IllegalArgumentException | JsonParseException | DateTimeException invalid) { send(ex,400,"{}"); }
             catch (SQLException failure) { send(ex,500,"{}"); }
         }
     }

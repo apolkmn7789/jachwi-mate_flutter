@@ -98,8 +98,8 @@ public final class StockApi {
         return switch (unit) { case "kg" -> "g"; case "L" -> "ml"; default -> unit; };
     }
 
-    record Ingredient(String name, double qty, String unit, String location, String expiry) {
-        static Ingredient parse(Map<String,String> fields) {
+    public record Ingredient(String name, double qty, String unit, String location, String expiry) {
+        public static Ingredient parse(Map<String,String> fields) {
             String name = fields.getOrDefault("name", "").strip();
             double qty = Double.parseDouble(fields.getOrDefault("qty", ""));
             String unit = fields.getOrDefault("unit", "");
@@ -115,7 +115,7 @@ public final class StockApi {
             return new Ingredient(name, qty, unit, location, expiry.isEmpty() ? null : expiry);
         }
 
-        void bind(PreparedStatement stmt) throws SQLException {
+        public void bind(PreparedStatement stmt) throws SQLException {
             stmt.setString(1, name);
             stmt.setDouble(2, qty);
             stmt.setString(3, unit);
@@ -123,7 +123,7 @@ public final class StockApi {
             stmt.setString(5, expiry);
         }
 
-        BigDecimal baseQty() {
+        public BigDecimal baseQty() {
             var value = BigDecimal.valueOf(qty);
             if (!unit.equals(baseUnit(unit))) value = value.movePointRight(3);
             return value.setScale(3, RoundingMode.HALF_UP);

@@ -2,6 +2,60 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'domain.dart';
+import 'purchase_dialog.dart';
+
+Future<List<MaterialAmount>?> selectShoppingShortages(
+  BuildContext context,
+  RecipeMatch match,
+) {
+  final missing = [
+    for (final row in match.rows)
+      if (row.missing > 0) row.need.withQty(row.missing),
+  ];
+  final selected = missing.toSet();
+  return showDialog<List<MaterialAmount>>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, update) => AlertDialog(
+        title: const Text('담을 재료 선택'),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final item in missing)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(item.label),
+                value: selected.contains(item),
+                onChanged: (checked) => update(() {
+                  if (checked == true) {
+                    selected.add(item);
+                  } else {
+                    selected.remove(item);
+                  }
+                }),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: selected.isEmpty
+                ? null
+                : () => Navigator.pop(
+                    context,
+                    missing.where(selected.contains).toList(),
+                  ),
+            child: const Text('선택한 재료 담기'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
 Future<void> addToBasket(Uri endpoint, List<MaterialAmount> rows) async {
   final response = await http
@@ -15,8 +69,9 @@ Future<void> addToBasket(Uri endpoint, List<MaterialAmount> rows) async {
 }
 
 class ShoppingPage extends StatefulWidget {
-  const ShoppingPage({super.key, required this.endpoint});
+  const ShoppingPage({super.key, required this.endpoint, this.onStockChanged});
   final Uri endpoint;
+  final Future<void> Function()? onStockChanged;
   @override
   State<ShoppingPage> createState() => _ShoppingPageState();
 }
@@ -24,6 +79,11 @@ class ShoppingPage extends StatefulWidget {
 class _ShoppingPageState extends State<ShoppingPage> {
   late Future<List<ShoppingItem>> rows = read();
   bool saving = false;
+  void reload() {
+    setState(() {
+      rows = read();
+    });
+  }
   Future<List<ShoppingItem>> read() async {
     final r = await http
         .get(widget.endpoint)
@@ -39,7 +99,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
     setState(() => saving = true);
     try {
       await operation();
-      if (mounted) setState(() => rows = read());
+      if (mounted) reload();
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
@@ -135,13 +195,27 @@ class _ShoppingPageState extends State<ShoppingPage> {
     });
   }
 
-  Future<void> change(ShoppingItem item, bool remove) => save(() async {
+  Future<void> purchase(ShoppingItem item) async {
+    final refreshStock = widget.onStockChanged;
+    final received = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PurchaseDialog(
+        item: item,
+        endpoint: widget.endpoint.replace(
+          path: '${widget.endpoint.path}/${item.id}/complete',
+        ),
+      ),
+    );
+    if (mounted) reload();
+    if (received == true) await refreshStock?.call();
+  }
+
+  Future<void> remove(ShoppingItem item) => save(() async {
     final uri = widget.endpoint.replace(
       path: '${widget.endpoint.path}/${item.id}',
     );
-    final r = await (remove ? http.delete(uri) : http.put(uri)).timeout(
-      const Duration(seconds: 8),
-    );
+    final r = await http.delete(uri).timeout(const Duration(seconds: 8));
     if (r.statusCode != 204) throw StateError('변경 실패');
   });
   @override
@@ -172,7 +246,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
           else if (snapshot.hasError) ...[
             const Text('장바구니를 불러오지 못했어요. 백엔드 연결을 확인해 주세요.'),
             TextButton(
-              onPressed: () => setState(() => rows = read()),
+              onPressed: reload,
               child: const Text('다시 불러오기'),
             ),
           ] else if (items.isEmpty)
@@ -191,7 +265,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
                     : IconButton(
                         tooltip: '구매 완료',
                         icon: const Icon(Icons.radio_button_unchecked),
-                        onPressed: saving ? null : () => change(item, false),
+                        onPressed: saving ? null : () => purchase(item),
                       ),
                 title: Text(
                   item.amount.label,
@@ -210,7 +284,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
                     IconButton(
                       tooltip: '목록에서 삭제',
                       icon: const Icon(Icons.delete_outline),
-                      onPressed: saving ? null : () => change(item, true),
+                      onPressed: saving ? null : () => remove(item),
                     ),
                   ],
                 ),

@@ -14,6 +14,7 @@ public final class Server {
         StockApi.initialize();
         server.createContext("/api/stock", StockApi::handle);
         server.createContext("/api/chat", new ChatApi());
+        server.createContext("/api/recipes", new jachwimate.recipes.RecipesApi("jdbc:sqlite:" + StockApi.database));
         server.createContext("/api/shopping", new jachwimate.shopping.ShoppingApi("jdbc:sqlite:" + StockApi.database));
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.start();

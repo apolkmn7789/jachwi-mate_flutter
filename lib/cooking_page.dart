@@ -5,6 +5,8 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import 'domain.dart';
 import 'cook_confirmation.dart';
+import 'recipe_library.dart';
+import 'android_recipe_video.dart';
 
 class CookingPage extends StatefulWidget {
   const CookingPage({
@@ -12,6 +14,8 @@ class CookingPage extends StatefulWidget {
     required this.recipe,
     required this.onAddMissing,
     required this.match,
+    required this.stocks,
+    required this.bookmarkAction,
     this.recipeSource,
     this.optionalIngredients = const [],
     required this.cookEndpoint,
@@ -19,6 +23,8 @@ class CookingPage extends StatefulWidget {
 
   final Future<bool> Function() onAddMissing;
   final Recipe recipe;
+  final List<Stock> stocks;
+  final Widget bookmarkAction;
   final RecipeMatch match;
   final String? recipeSource;
   final List<String> optionalIngredients;
@@ -30,6 +36,7 @@ class CookingPage extends StatefulWidget {
 
 class _CookingPageState extends State<CookingPage> {
   bool adding = false;
+  bool showingAndroidVideo = false;
   YoutubePlayerController? player;
   late final videoId = youtubeId(widget.recipe.video ?? '');
 
@@ -96,6 +103,7 @@ class _CookingPageState extends State<CookingPage> {
         leading: const BackButton(),
         title: Text(recipe.title),
         actions: [
+          widget.bookmarkAction,
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton(
@@ -114,7 +122,9 @@ class _CookingPageState extends State<CookingPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(recipe.description),
+                if (recipe.photo != null)
+                  RecipePhoto(photo: recipe.photo!, height: 180),
+                if (recipe.description.isNotEmpty) Text(recipe.description),
                 const SizedBox(height: 6),
                 Text(
                   '${recipe.minutes}분 · ${recipe.difficulty} · 1인분${match.ready ? ' · 조리 가능' : ''}',
@@ -124,25 +134,29 @@ class _CookingPageState extends State<CookingPage> {
                 const SizedBox(height: 8),
                 if (controller != null)
                   YoutubePlayer(controller: controller, keepAlive: true),
+                if (showingAndroidVideo && id != null)
+                  AndroidRecipeVideo(key: ValueKey(id), videoId: id),
                 Wrap(
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    if (id != null && controller == null && inAppPlayback)
+                    if (id != null &&
+                        controller == null &&
+                        !showingAndroidVideo &&
+                        inAppPlayback)
                       FilledButton.icon(
                         icon: const Icon(Icons.play_arrow),
                         label: const Text('앱에서 영상 보기'),
                         onPressed: () => setState(() {
+                          if (!kIsWeb &&
+                              defaultTargetPlatform == TargetPlatform.android) {
+                            showingAndroidVideo = true;
+                            return;
+                          }
                           player = YoutubePlayerController.fromVideoId(
                             videoId: id,
-                            params: YoutubePlayerParams(
+                            params: const YoutubePlayerParams(
                               showControls: true,
-                              origin:
-                                  !kIsWeb &&
-                                      defaultTargetPlatform ==
-                                          TargetPlatform.android
-                                  ? 'https://www.youtube-nocookie.com'
-                                  : 'https://www.youtube.com',
                             ),
                           );
                         }),
@@ -209,6 +223,7 @@ class _CookingPageState extends State<CookingPage> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(row.need.label),
+                    subtitle: Text(_stockMatchLabel(row, widget.stocks)),
                     trailing: Text(
                       row.missing == 0
                           ? '충족'
@@ -233,4 +248,18 @@ class _CookingPageState extends State<CookingPage> {
       ),
     );
   }
+}
+
+String _stockMatchLabel(MatchRow row, List<Stock> stock) {
+  final available = '유효 재고 ${quantity(row.owned)}${row.need.unit}';
+  if (row.missing == 0) return available;
+  final matchingName = stock.where(
+    (item) => item.amount.key == row.need.key && item.amount.qty > 0,
+  );
+  final otherUnits = matchingName
+      .map((item) => item.amount.unit)
+      .where((unit) => unit != row.need.unit)
+      .toSet();
+  if (otherUnits.isEmpty) return available;
+  return '$available\n등록 단위 ${otherUnits.join(', ')} · 필요 단위 ${row.need.unit}';
 }

@@ -19,6 +19,21 @@ Flutter는 Java API로 한 가구의 재고를 조회·변경한다. Java는 SQL
 
 조리 요청은 32자리 소문자 16진수 작업 ID와 1~64개의 사용량을 받는다. 사용량 단위는 g·ml·개이며 필드 번호는 0부터 시작한다. 서버는 한 트랜잭션에서 차감과 작업 ID 기록을 처리한다. 재고가 부족하면 409를 반환하고 모든 수량을 유지한다. 동일한 작업 ID와 동일한 본문을 다시 보내면 204를 반환한다. 같은 ID에 다른 본문을 보내면 422다.
 
+### 현재 장보기와 레시피 경로
+
+| 메서드·경로 | 동작 |
+|---|---|
+| GET /api/shopping | 장바구니 목록 |
+| POST /api/shopping | 선택한 구매 예정 재료 배열을 병합 |
+| PUT /api/shopping/{id}/details, DELETE /api/shopping/{id} | 구매 예정 재료 수정·삭제 |
+| POST /api/shopping/{id}/complete | 32자리 16진수 `operationId`와 `stock` 전달. 실제 입고 재료 또는 null로 구매만 완료 |
+| GET /api/recipes | 개인 레시피 배열과 북마크 ID 배열 반환. 기본 레시피는 앱에 포함 |
+| POST /api/recipes | `createToken`, `recipe`와 선택 사진을 전달해 작성 |
+| PUT /api/recipes/{id} | 조회한 `version`과 레시피를 전달해 수정. 영상 주소를 비우거나 사진을 해제할 수 있음 |
+| DELETE /api/recipes/{id} | 조회한 버전을 따옴표로 감싼 `If-Match` 헤더와 함께 삭제 |
+| PUT /api/recipes/{id}/bookmark | `{"saved":true}` 또는 false로 북마크 설정 |
+| GET /api/recipes/{id}/photo | 저장된 JPEG 또는 PNG 이미지 조회 |
+
 이후의 `/api/v1` JSON 경로는 장보기와 개인 레시피까지 확장하기 위한 설계 초안이다.
 
 ## 2. 공통 계약

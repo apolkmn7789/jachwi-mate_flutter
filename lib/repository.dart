@@ -21,12 +21,8 @@ class Repository {
         await db.execute('CREATE TABLE shopping(id INTEGER PRIMARY KEY, name TEXT NOT NULL, qty REAL NOT NULL CHECK(qty > 0), unit TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)');
         await db.execute('CREATE TABLE cooking(operation TEXT PRIMARY KEY, recipe_id INTEGER REFERENCES recipes(id) ON DELETE SET NULL, completed TEXT NOT NULL)');
         await db.execute('CREATE TABLE chat(id INTEGER PRIMARY KEY, role TEXT NOT NULL, content TEXT NOT NULL)');
-        for (final (title, description, minutes, difficulty, ingredients, steps) in starterRecipes) {
-          await _writeRecipe(db, Recipe(id: 0, title: title, description: description,
-            needs: ingredients.split(',').map((item) {
-              final fields = item.split('/');
-              return MaterialAmount.input(fields[0], fields[1], fields[2]);
-            }).toList(), steps: steps.split('|'), minutes: minutes, difficulty: difficulty, builtIn: true));
+        for (final recipe in await loadStarterRecipes()) {
+          await _writeRecipe(db, recipe, seed: true);
         }
       }));
   }
@@ -63,12 +59,13 @@ class Repository {
   }
   Future<void> deleteStock(int id) async { await db.delete('stock', where: 'id = ?', whereArgs: [id]); }
 
-  static Future<void> _writeRecipe(DatabaseExecutor txn, Recipe recipe) async {
+  static Future<void> _writeRecipe(DatabaseExecutor txn, Recipe recipe, {bool seed = false}) async {
     final values = <String, Object?>{'title': recipe.title, 'description': recipe.description,
       'steps': recipe.steps.join('\n'), 'minutes': recipe.minutes, 'difficulty': recipe.difficulty,
       'builtin': recipe.builtIn ? 1 : 0, 'photo': recipe.photo, 'video': recipe.video};
     int id = recipe.id;
-    if (id == 0) {
+    if (seed || id == 0) {
+      if (seed) values['id'] = id;
       id = await txn.insert('recipes', values);
     } else {
       final changed = await txn.update('recipes', values, where: 'id = ? AND builtin = 0', whereArgs: [id]);

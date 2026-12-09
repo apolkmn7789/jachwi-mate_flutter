@@ -8,10 +8,14 @@ import 'domain.dart';
 import 'cooking_page.dart';
 import 'food_chat.dart';
 import 'seed.dart';
+import 'recipe_library.dart';
 import 'shopping_page.dart';
 import 'use_up_view.dart';
 
-void main() => runApp(const KitchenApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(await KitchenApp.load());
+}
 
 const serverUrl = String.fromEnvironment(
   'API_BASE_URL',
@@ -19,7 +23,10 @@ const serverUrl = String.fromEnvironment(
 );
 
 class KitchenApp extends StatelessWidget {
-  const KitchenApp({super.key});
+  const KitchenApp({super.key, required this.recipes});
+  final List<Recipe> recipes;
+  static Future<KitchenApp> load() async =>
+      KitchenApp(recipes: await loadStarterRecipes());
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: '자취메이트',
@@ -30,12 +37,13 @@ class KitchenApp extends StatelessWidget {
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff23503a)),
     ),
-    home: const FridgePage(),
+    home: FridgePage(builtIns: recipes),
   );
 }
 
 class FridgePage extends StatefulWidget {
-  const FridgePage({super.key});
+  const FridgePage({super.key, required this.builtIns});
+  final List<Recipe> builtIns;
   @override
   State<FridgePage> createState() => _FridgePageState();
 }
@@ -44,21 +52,27 @@ enum CookingMode { ready, useUp, all }
 
 class _FridgePageState extends State<FridgePage> {
   final endpoint = Uri.parse('$serverUrl/api/stock');
-  final recipeNeeds = [
-    for (final recipe in starterRecipes)
-      recipe.$5.split(',').map((line) {
-        final fields = line.split('/');
-        return MaterialAmount.input(fields[0], fields[1], fields[2]);
-      }).toList(),
-  ];
   final recipeUnits = <String, Set<String>>{};
   final chatMessages = <ChatMessage>[];
   List<Stock> stock = [];
   String? error;
   String? locationFilter;
+  final stockSearch = TextEditingController();
   bool busy = true;
   bool showAllStock = false;
-  int recipeIndex = 1;
+  late final RecipeLibrary library;
+  void libraryChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    stockSearch.dispose();
+    library.removeListener(libraryChanged);
+    library.dispose();
+    super.dispose();
+  }
+
   int tab = 0;
   CookingMode cookingMode = CookingMode.ready;
   bool adding = false;
@@ -68,10 +82,9 @@ class _FridgePageState extends State<FridgePage> {
     if (adding) return false;
     setState(() => adding = true);
     try {
-      await addToBasket(shoppingEndpoint, [
-        for (final row in match.rows)
-          if (row.missing > 0) row.need.withQty(row.missing),
-      ]);
+      final selected = await selectShoppingShortages(context, match);
+      if (!mounted || selected == null || selected.isEmpty) return false;
+      await addToBasket(shoppingEndpoint, selected);
       if (!mounted) return false;
       setState(() => tab = 2);
       ScaffoldMessenger.of(
@@ -92,7 +105,10 @@ class _FridgePageState extends State<FridgePage> {
   @override
   void initState() {
     super.initState();
-    for (final amount in recipeNeeds.expand((needs) => needs)) {
+    library = RecipeLibrary(endpoint.resolve('/api/recipes'));
+    library.addListener(libraryChanged);
+    library.ensureLoaded();
+    for (final amount in widget.builtIns.expand((recipe) => recipe.needs)) {
       (recipeUnits[amount.key] ??= {}).add(amount.unit);
     }
     load();
@@ -126,8 +142,8 @@ class _FridgePageState extends State<FridgePage> {
       ...commonNames,
       ...pantryIngredients,
       ...liquidIngredients,
-      for (final needs in recipeNeeds)
-        for (final amount in needs) amount.name,
+      for (final recipe in widget.builtIns)
+        for (final amount in recipe.needs) amount.name,
       for (final row in stock) row.amount.name,
     }.toList()..sort();
     final saved = await showDialog<bool>(
@@ -143,37 +159,20 @@ class _FridgePageState extends State<FridgePage> {
     if (saved == true && mounted) await load();
   }
 
-  Recipe recipeAt(int index) {
-    final (title, description, minutes, difficulty, _, steps) =
-        starterRecipes[index];
-    final videoId = starterCookingVideos[title];
-    return Recipe(
-      id: index + 1,
-      title: title,
-      description: description,
-      minutes: minutes,
-      difficulty: difficulty,
-      needs: recipeNeeds[index],
-      steps: steps.split('|'),
-      builtIn: true,
-      video: videoId == null
-          ? null
-          : 'https://www.youtube.com/watch?v=$videoId',
-    );
-  }
-
-  Future<void> openRecipe(int index, RecipeMatch match) async {
-    setState(() => recipeIndex = index);
-    final recipe = recipeAt(index);
+  Future<void> openRecipe(Recipe recipe, RecipeMatch match) async {
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => CookingPage(
           onAddMissing: () => addMissing(match),
           recipe: recipe,
           match: match,
-          recipeSource: starterRecipeSources[recipe.title],
-          optionalIngredients:
-              starterOptionalIngredients[recipe.title] ?? const [],
+          stocks: normalizedStock,
+          bookmarkAction: RecipeBookmarkButton(
+            library: library,
+            recipe: recipe,
+          ),
+          recipeSource: recipe.sourceUrl,
+          optionalIngredients: recipe.optionalIngredients,
           cookEndpoint: endpoint.replace(path: '${endpoint.path}/cook'),
         ),
       ),
@@ -186,6 +185,31 @@ class _FridgePageState extends State<FridgePage> {
         ).showSnackBar(const SnackBar(content: Text('사용한 재료를 냉장고에서 차감했어요.')));
     }
   }
+
+  List<Stock> get normalizedStock => stock
+      .map(
+        (s) => Stock(
+          s.id,
+          MaterialAmount.input(
+            s.amount.name,
+            s.amount.qty.toString(),
+            s.amount.unit,
+            allowZero: true,
+          ),
+          s.location,
+          s.expiry,
+        ),
+      )
+      .toList();
+
+  Widget catalog(bool myPage) => RecipeLibraryPage(
+    library: library,
+    builtIns: widget.builtIns,
+    myPage: myPage,
+    matchFor: (recipe) => compareAmounts(recipe.needs, normalizedStock),
+    onOpen: (recipe) =>
+        openRecipe(recipe, compareAmounts(recipe.needs, normalizedStock)),
+  );
 
   Future<void> deleteStock(Stock item) async {
     final confirmed = await showDialog<bool>(
@@ -226,27 +250,13 @@ class _FridgePageState extends State<FridgePage> {
 
   @override
   Widget build(BuildContext context) {
-    final recipe = starterRecipes[recipeIndex];
-    final normalized = stock
-        .map(
-          (s) => Stock(
-            s.id,
-            MaterialAmount.input(
-              s.amount.name,
-              s.amount.qty.toString(),
-              s.amount.unit,
-              allowZero: true,
-            ),
-            s.location,
-            s.expiry,
-          ),
-        )
-        .toList();
+    final recipes = [...widget.builtIns, ...library.personal];
+    final normalized = normalizedStock;
     final today = DateTime.now();
     final matches = [
-      for (final needs in recipeNeeds) compareAmounts(needs, normalized, today),
+      for (final recipe in recipes)
+        compareAmounts(recipe.needs, normalized, today),
     ];
-    final match = matches[recipeIndex];
     final ranked = List.generate(matches.length, (index) => index)
       ..sort((a, b) {
         final first = matches[a];
@@ -256,32 +266,42 @@ class _FridgePageState extends State<FridgePage> {
         if (byScore != 0) return byScore;
         final byUrgency = second.urgent.compareTo(first.urgent);
         if (byUrgency != 0) return byUrgency;
-        final byTime = starterRecipes[a].$3.compareTo(starterRecipes[b].$3);
+        final byTime = recipes[a].minutes.compareTo(recipes[b].minutes);
         return byTime == 0 ? a.compareTo(b) : byTime;
       });
     final ready = ranked.where((index) => matches[index].ready).toList();
+    final query = searchText(stockSearch.text);
+    final ingredientKey = nameKey(query);
     final visibleStock =
         stock
             .where(
               (item) =>
                   item.amount.qty > 0 &&
+                  (query.isEmpty ||
+                      searchText(item.amount.name).contains(query) ||
+                      item.amount.key == ingredientKey) &&
                   (locationFilter == null || item.location == locationFilter),
             )
             .toList()
           ..sort(compareStockExpiry);
     const previewLimit = 5;
-    final displayedStock = showAllStock
+    final displayedStock = showAllStock || query.isNotEmpty
         ? visibleStock
         : visibleStock.take(previewLimit);
     return Scaffold(
       appBar: tab == 3
           ? null
           : AppBar(
-              title: Text(['자취메이트', '요리', '장바구니'][tab]),
+              title: Text(['자취메이트', '요리', '장바구니', '챗봇', '마이페이지'][tab]),
               actions: [
-                if (tab != 2)
+                if (tab < 2)
                   IconButton(
-                    onPressed: busy ? null : load,
+                    onPressed: busy
+                        ? null
+                        : () {
+                            load();
+                            library.load();
+                          },
                     tooltip: '새로고침',
                     icon: const Icon(Icons.refresh),
                   ),
@@ -307,6 +327,10 @@ class _FridgePageState extends State<FridgePage> {
             icon: Icon(Icons.chat_bubble_outline),
             label: '챗봇',
           ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: '마이페이지',
+          ),
         ],
       ),
       body: IndexedStack(
@@ -315,8 +339,17 @@ class _FridgePageState extends State<FridgePage> {
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
-              child: tab == 2
-                  ? ShoppingPage(endpoint: shoppingEndpoint)
+              child: tab == 4
+                  ? ListView(
+                      key: const PageStorageKey('my-recipes'),
+                      padding: const EdgeInsets.all(20),
+                      children: [catalog(true)],
+                    )
+                  : tab == 2
+                  ? ShoppingPage(
+                      endpoint: shoppingEndpoint,
+                      onStockChanged: load,
+                    )
                   : busy
                   ? const Center(child: CircularProgressIndicator())
                   : error != null
@@ -350,6 +383,25 @@ class _FridgePageState extends State<FridgePage> {
                             ],
                           ),
                           const SizedBox(height: 12),
+                          TextField(
+                            controller: stockSearch,
+                            textInputAction: TextInputAction.search,
+                            decoration: InputDecoration(
+                              labelText: '냉장고 재료 검색',
+                              prefixIcon: const Icon(Icons.search),
+                              border: const OutlineInputBorder(),
+                              suffixIcon: stockSearch.text.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      tooltip: '검색어 지우기',
+                                      icon: const Icon(Icons.clear),
+                                      onPressed: () =>
+                                          setState(stockSearch.clear),
+                                    ),
+                            ),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                          const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
                             children: [
@@ -365,9 +417,15 @@ class _FridgePageState extends State<FridgePage> {
                             ],
                           ),
                           if (visibleStock.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 20),
-                              child: Text('등록한 재료가 아직 없어요.'),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: Text(
+                                query.isNotEmpty
+                                    ? '검색 결과가 없어요.'
+                                    : locationFilter != null
+                                    ? '$locationFilter 보관 재료가 없어요.'
+                                    : '등록한 재료가 아직 없어요.',
+                              ),
                             ),
                           for (final s in displayedStock)
                             ListTile(
@@ -392,7 +450,8 @@ class _FridgePageState extends State<FridgePage> {
                                 ],
                               ),
                             ),
-                          if (visibleStock.length > previewLimit)
+                          if (query.isEmpty &&
+                              visibleStock.length > previewLimit)
                             Align(
                               alignment: Alignment.centerLeft,
                               child: TextButton.icon(
@@ -436,8 +495,8 @@ class _FridgePageState extends State<FridgePage> {
                           if (cookingMode == CookingMode.useUp)
                             UseUpView(
                               stock: normalized,
-                              recipes: List.generate(matches.length, recipeAt),
-                              onOpen: (i) => openRecipe(i, matches[i]),
+                              recipes: recipes,
+                              onOpen: (i) => openRecipe(recipes[i], matches[i]),
                             )
                           else if (cookingMode == CookingMode.ready) ...[
                             Text(
@@ -457,70 +516,16 @@ class _FridgePageState extends State<FridgePage> {
                                       avatar: const Icon(
                                         Icons.restaurant_menu_outlined,
                                       ),
-                                      label: Text(starterRecipes[index].$1),
-                                      onPressed: () =>
-                                          openRecipe(index, matches[index]),
+                                      label: Text(recipes[index].title),
+                                      onPressed: () => openRecipe(
+                                        recipes[index],
+                                        matches[index],
+                                      ),
                                     ),
                                 ],
                               ),
-                          ] else ...[
-                            DropdownButton<int>(
-                              isExpanded: true,
-                              value: recipeIndex,
-                              items: [
-                                for (final index in ranked)
-                                  DropdownMenuItem(
-                                    value: index,
-                                    child: Text(
-                                      '${starterRecipes[index].$1} · ${matches[index].score}%',
-                                    ),
-                                  ),
-                              ],
-                              onChanged: (i) {
-                                if (i != null) setState(() => recipeIndex = i);
-                              },
-                            ),
-                            Text(
-                              '${recipe.$3}분 · ${recipe.$4} · 재료 일치율 ${match.score}%',
-                            ),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                icon: const Icon(Icons.menu_book_outlined),
-                                label: const Text('레시피·영상 보기'),
-                                onPressed: () => openRecipe(recipeIndex, match),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              match.ready ? '조리 가능' : '부족한 재료가 있어요',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            if (!match.ready)
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: OutlinedButton.icon(
-                                  onPressed: adding
-                                      ? null
-                                      : () => addMissing(match),
-                                  icon: const Icon(Icons.add_shopping_cart),
-                                  label: const Text('부족한 재료 담기'),
-                                ),
-                              ),
-                            for (final row in match.rows)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(row.need.label),
-                                subtitle: Text(
-                                  _stockMatchLabel(row, normalized),
-                                ),
-                                trailing: Text(
-                                  row.missing == 0
-                                      ? '충족'
-                                      : '${quantity(row.missing)}${row.need.unit} 부족',
-                                ),
-                              ),
-                          ],
+                          ] else
+                            catalog(false),
                         ],
                       ],
                     ),
@@ -529,25 +534,14 @@ class _FridgePageState extends State<FridgePage> {
           FoodChatPage(
             endpoint: endpoint.replace(path: '/api/chat'),
             messages: chatMessages,
+            recipes: recipes,
+            onOpenRecipe: (recipe) =>
+                openRecipe(recipe, compareAmounts(recipe.needs, normalizedStock)),
           ),
         ],
       ),
     );
   }
-}
-
-String _stockMatchLabel(MatchRow row, List<Stock> stock) {
-  final available = '유효 재고 ${quantity(row.owned)}${row.need.unit}';
-  if (row.missing == 0) return available;
-  final matchingName = stock.where(
-    (item) => item.amount.key == row.need.key && item.amount.qty > 0,
-  );
-  final otherUnits = matchingName
-      .map((item) => item.amount.unit)
-      .where((unit) => unit != row.need.unit)
-      .toSet();
-  if (otherUnits.isEmpty) return available;
-  return '$available\n등록 단위 ${otherUnits.join(', ')} · 필요 단위 ${row.need.unit}';
 }
 
 class StockEditor extends StatefulWidget {

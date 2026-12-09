@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../lib/domain.dart';
-import '../lib/seed.dart';
+import '../lib/recipe_catalog.dart';
 
 void main(List<String> args) {
   final day = DateTime(2026, 12, 7);
@@ -32,20 +32,16 @@ void main(List<String> args) {
   check('1kg을 1000g으로 환산', MaterialAmount.input('두부', '1', 'kg').qty == 1000);
   check('소비기한이 오늘인 대파부터 사용', usableStock(rows, day).first.id == 5);
   check('유튜브 짧은 링크 인식', youtubeId('https://youtu.be/abcdefghijk') == 'abcdefghijk');
-  check('기본 레시피 20개와 재료 데이터 읽기', starterRecipes.length == 20 &&
-      starterRecipes.every((recipe) => recipe.$5.split(',').every((line) {
-        final fields = line.split('/');
-        return fields.length == 3 && MaterialAmount.input(fields[0], fields[1], fields[2]).qty > 0;
-      })));
-  check('기본 레시피 20개에 원문 출처와 조리 영상 연결',
+  final asset = File.fromUri(Platform.script.resolve('../$recipeCatalogAsset'));
+  final starterRecipes = parseRecipeCatalog(asset.readAsStringSync());
+  check('기본 레시피 30개 이상과 재료 데이터 읽기', starterRecipes.length >= 30 &&
+      starterRecipes.map((recipe) => recipe.title).toSet().length == starterRecipes.length &&
+      starterRecipes.every((recipe) => recipe.needs.isNotEmpty && recipe.steps.isNotEmpty));
+  check('모든 기본 레시피에 원문 출처와 조리 영상 연결',
       starterRecipes.every((recipe) =>
-          Uri.tryParse(starterRecipeSources[recipe.$1] ?? '')?.isScheme('https') == true &&
-          youtubeId('https://youtu.be/${starterCookingVideos[recipe.$1]}') != null));
-  final friedRice = starterRecipes.singleWhere((recipe) => recipe.$1 == '참치 김치볶음밥');
-  final friedRiceNeeds = friedRice.$5.split(',').map((line) {
-    final fields = line.split('/');
-    return MaterialAmount.input(fields[0], fields[1], fields[2]);
-  }).toList();
+          Uri.tryParse(recipe.sourceUrl ?? '')?.isScheme('https') == true &&
+          youtubeId(recipe.video ?? '') != null));
+  final friedRiceNeeds = starterRecipes.singleWhere((recipe) => recipe.title == '참치 김치볶음밥').needs;
   final baseStock = [
     const Stock(1, MaterialAmount('참치', 80, 'g'), '실온', null),
     const Stock(2, MaterialAmount('김치', 70, 'g'), '냉장', null),

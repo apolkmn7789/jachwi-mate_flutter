@@ -1,0 +1,699 @@
+[
+  {
+    "id": 1,
+    "title": "대파 달걀말이",
+    "description": "부드러운 달걀에 대파 향을 더한 기본 반찬",
+    "minutes": 12,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "달걀", "qty": 2, "unit": "개" },
+      { "name": "대파", "qty": 20, "unit": "g" },
+      { "name": "소금", "qty": 1, "unit": "g" },
+      { "name": "올리브유", "qty": 5, "unit": "ml" }
+    ],
+    "optionalIngredients": [
+      "케첩",
+      "머스터드"
+    ],
+    "steps": [
+      "대파를 잘게 썰어 소금과 함께 달걀물에 섞습니다.",
+      "올리브유를 얇게 두른 팬을 약불로 달굽니다. 달걀물을 나눠 붓고 가장자리가 익을 때마다 접어 여러 겹으로 말아 줍니다.",
+      "속까지 익으면 썹니다. 케첩이나 머스터드는 취향대로 곁들입니다."
+    ],
+    "videoId": "oHewMe64xes",
+    "sourceUrl": "https://www.10000recipe.com/recipe/7082910"
+  },
+  {
+    "id": 2,
+    "title": "간장 두부조림",
+    "description": "밥 한 공기에 어울리는 짭조름한 두부 반찬",
+    "minutes": 15,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "두부", "qty": 150, "unit": "g" },
+      { "name": "대파", "qty": 10, "unit": "g" },
+      { "name": "간장", "qty": 10, "unit": "ml" },
+      { "name": "식용유", "qty": 8, "unit": "ml" },
+      { "name": "설탕", "qty": 2, "unit": "g" },
+      { "name": "다진 마늘", "qty": 2, "unit": "g" },
+      { "name": "참기름", "qty": 4, "unit": "ml" }
+    ],
+    "steps": [
+      "두부의 물기를 닦고 도톰하게 썹니다.",
+      "간장과 물 20ml에 설탕, 다진 마늘, 참기름을 섞어 조림 양념을 만듭니다.",
+      "식용유에 두부를 앞뒤로 구운 뒤 양념을 붓습니다. 양념이 자작해지면 대파를 얹습니다."
+    ],
+    "videoId": "ctvX3rKqHhA",
+    "sourceUrl": "https://wtable.co.kr/recipes/gwHkFasfKPqXTYDQNumXc4vj"
+  },
+  {
+    "id": 3,
+    "title": "돼지고기 김치찌개",
+    "description": "잘 익은 김치로 끓이는 한 그릇 찌개",
+    "minutes": 40,
+    "difficulty": "보통",
+    "ingredients": [
+      { "name": "김치", "qty": 100, "unit": "g" },
+      { "name": "돼지고기", "qty": 90, "unit": "g" },
+      { "name": "두부", "qty": 50, "unit": "g" },
+      { "name": "대파", "qty": 15, "unit": "g" },
+      { "name": "멸치다시마육수", "qty": 220, "unit": "ml" },
+      { "name": "고춧가루", "qty": 2, "unit": "g" },
+      { "name": "맛술", "qty": 8, "unit": "ml" },
+      { "name": "다진 마늘", "qty": 2, "unit": "g" },
+      { "name": "소금", "qty": 0.5, "unit": "g" }
+    ],
+    "steps": [
+      "돼지고기에 맛술, 다진 마늘, 소금을 섞어 15분 정도 둡니다. 김치와 두부는 한입 크기로 썹니다.",
+      "냄비에서 돼지고기와 김치를 볶다가 육수와 고춧가루를 넣습니다. 김치국물이 있으면 30ml 정도를 넣고 고기가 익을 때까지 끓입니다.",
+      "두부와 대파를 넣고 중불에서 국물 맛이 어우러질 때까지 더 끓입니다."
+    ],
+    "videoId": "Q_MoQH8BAQI",
+    "sourceUrl": "https://wtable.co.kr/recipes/zNcioPqkvQZ7q2TtHDFJeCDu"
+  },
+  {
+    "id": 4,
+    "title": "참치 김치볶음밥",
+    "description": "김치와 참치로 간단하게 볶아 내는 한 끼",
+    "minutes": 12,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "참치", "qty": 80, "unit": "g" },
+      { "name": "김치", "qty": 70, "unit": "g" },
+      { "name": "밥", "qty": 180, "unit": "g" },
+      { "name": "설탕", "qty": 12, "unit": "g" },
+      { "name": "간장", "qty": 15, "unit": "ml" },
+      { "name": "고춧가루", "qty": 3, "unit": "g" }
+    ],
+    "optionalIngredients": [
+      "버터",
+      "참기름",
+      "김가루"
+    ],
+    "steps": [
+      "김치를 잘게 썰고, 참치캔 기름을 두른 팬에서 중약불로 볶습니다.",
+      "김치가 부드러워지면 설탕과 고춧가루를 섞은 뒤 참치와 밥을 차례로 넣어 볶습니다.",
+      "밥을 한쪽으로 밀고 빈 팬 바닥에 간장을 넣습니다. 간장이 끓으면 밥과 섞어 1~2분 더 볶습니다.",
+      "취향에 따라 버터를 조금 넣거나, 불을 끈 뒤 참기름과 김가루를 더합니다."
+    ],
+    "videoId": "_5DsG7oj4Kw"
+  },
+  {
+    "id": 5,
+    "title": "간장 달걀밥",
+    "description": "따뜻한 밥과 달걀로 만드는 빠른 한 끼",
+    "minutes": 8,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "달걀", "qty": 2, "unit": "개" },
+      { "name": "밥", "qty": 180, "unit": "g" },
+      { "name": "간장", "qty": 25, "unit": "ml" }
+    ],
+    "optionalIngredients": [
+      "참기름",
+      "버터",
+      "통깨"
+    ],
+    "steps": [
+      "전자레인지용 깊은 그릇에 간장과 물 30ml를 섞습니다. 참기름이 있으면 조금 넣어도 좋아요.",
+      "달걀을 깨 넣고 노른자를 터뜨립니다. 뚜껑을 느슨하게 덮고, 달걀이 익을 때까지 전자레인지에서 짧게 나누어 돌립니다.",
+      "따뜻한 밥에 달걀과 소스를 얹습니다. 기호에 따라 버터나 통깨를 더합니다."
+    ],
+    "videoId": "3Ypu8nDQKx4",
+    "sourceUrl": "https://www.10000recipe.com/recipe/7021277"
+  },
+  {
+    "id": 6,
+    "title": "두부 달걀국",
+    "description": "두부와 달걀이 담백한 맑은 국",
+    "minutes": 12,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "두부", "qty": 100, "unit": "g" },
+      { "name": "달걀", "qty": 1, "unit": "개" },
+      { "name": "대파", "qty": 10, "unit": "g" },
+      { "name": "소금", "qty": 1, "unit": "g" },
+      { "name": "멸치다시마육수", "qty": 300, "unit": "ml" },
+      { "name": "참치액", "qty": 7.5, "unit": "ml" }
+    ],
+    "steps": [
+      "육수를 끓여 깍둑 썬 두부를 넣고 참치액과 소금으로 간합니다.",
+      "국물이 끓을 때 풀어 둔 달걀을 둘러 붓습니다. 달걀을 바로 젓지 말고 몽글몽글 익을 때까지 기다립니다.",
+      "대파를 넣고 한소끔 끓인 뒤 불을 끕니다."
+    ],
+    "videoId": "bonYg-bIcTs",
+    "sourceUrl": "https://www.10000recipe.com/recipe/7075790"
+  },
+  {
+    "id": 7,
+    "title": "감자 양파볶음",
+    "description": "감자를 가늘게 썰어 만드는 반찬",
+    "minutes": 15,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "감자", "qty": 150, "unit": "g" },
+      { "name": "양파", "qty": 50, "unit": "g" },
+      { "name": "당근", "qty": 20, "unit": "g" },
+      { "name": "식용유", "qty": 10, "unit": "ml" },
+      { "name": "굴소스", "qty": 5, "unit": "ml" }
+    ],
+    "optionalIngredients": [
+      "청양고추"
+    ],
+    "steps": [
+      "감자와 양파, 당근을 가늘게 썹니다. 감자채는 찬물에 헹군 뒤 물기를 뺍니다.",
+      "식용유를 두른 팬에서 감자부터 볶고 반쯤 익으면 양파와 당근을 넣습니다.",
+      "감자가 부드러워지면 굴소스를 넣어 고루 섞습니다. 칼칼한 맛을 원하면 청양고추를 조금 더합니다."
+    ],
+    "videoId": "3wSUV26mA8U"
+  },
+  {
+    "id": 8,
+    "title": "참치 간장덮밥",
+    "description": "참치와 양파를 간장에 볶은 덮밥",
+    "minutes": 10,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "참치", "qty": 80, "unit": "g" },
+      { "name": "양파", "qty": 50, "unit": "g" },
+      { "name": "대파", "qty": 10, "unit": "g" },
+      { "name": "밥", "qty": 180, "unit": "g" },
+      { "name": "간장", "qty": 15, "unit": "ml" },
+      { "name": "식용유", "qty": 5, "unit": "ml" }
+    ],
+    "optionalIngredients": [
+      "고춧가루",
+      "후추"
+    ],
+    "steps": [
+      "식용유를 두른 팬에 채 썬 양파를 볶습니다. 양파가 투명해지면 기름을 뺀 참치를 넣습니다.",
+      "간장과 물 15ml를 넣고 잠깐 졸인 뒤 대파를 섞습니다. 고춧가루와 후추는 취향대로 넣습니다.",
+      "뜨거운 밥 위에 참치와 양파를 얹습니다."
+    ],
+    "videoId": "VaAZmBosXcs",
+    "sourceUrl": "https://www.10000recipe.com/recipe/6587610"
+  },
+  {
+    "id": 9,
+    "title": "달걀 감자 샐러드",
+    "description": "으깬 감자와 달걀로 만든 든든한 곁들임",
+    "minutes": 22,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "감자", "qty": 180, "unit": "g" },
+      { "name": "달걀", "qty": 1, "unit": "개" },
+      { "name": "당근", "qty": 10, "unit": "g" },
+      { "name": "오이", "qty": 10, "unit": "g" },
+      { "name": "마요네즈", "qty": 20, "unit": "g" },
+      { "name": "소금", "qty": 1, "unit": "g" },
+      { "name": "설탕", "qty": 3, "unit": "g" }
+    ],
+    "steps": [
+      "감자는 푹 익혀 으깨고 달걀은 완숙으로 삶아 잘게 썹니다.",
+      "당근과 오이는 잘게 다져 물기를 빼고 감자와 달걀에 섞습니다.",
+      "마요네즈, 소금, 설탕으로 버무려 식혀 먹습니다."
+    ],
+    "videoId": "tjH1kjOUv9U",
+    "sourceUrl": "https://www.10000recipe.com/recipe/6850525"
+  },
+  {
+    "id": 10,
+    "title": "부드러운 우유 달걀",
+    "description": "약불에서 천천히 익히는 스크램블",
+    "minutes": 8,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "달걀", "qty": 2, "unit": "개" },
+      { "name": "우유", "qty": 35, "unit": "ml" },
+      { "name": "소금", "qty": 1, "unit": "g" },
+      { "name": "설탕", "qty": 2, "unit": "g" },
+      { "name": "버터", "qty": 5, "unit": "g" }
+    ],
+    "steps": [
+      "달걀을 우유, 소금, 설탕과 함께 풉니다.",
+      "약불에서 버터를 녹이고 달걀물을 부어 주걱으로 팬 바닥을 부드럽게 긁으며 익힙니다.",
+      "부드러운 덩어리가 생기고 흐르는 달걀물이 사라지면 접시에 옮깁니다."
+    ],
+    "videoId": "Tuz-v7pbvfQ",
+    "sourceUrl": "https://www.10000recipe.com/recipe/6894150"
+  },
+  {
+    "id": 11,
+    "title": "따뜻한 두부 김치",
+    "description": "따뜻한 두부에 볶은 김치를 곁들인 한 접시",
+    "minutes": 12,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "두부", "qty": 150, "unit": "g" },
+      { "name": "김치", "qty": 100, "unit": "g" },
+      { "name": "들기름", "qty": 12, "unit": "ml" },
+      { "name": "설탕", "qty": 4, "unit": "g" },
+      { "name": "간장", "qty": 5, "unit": "ml" },
+      { "name": "참치액", "qty": 5, "unit": "ml" }
+    ],
+    "optionalIngredients": [
+      "통깨"
+    ],
+    "steps": [
+      "김치에 들기름, 설탕, 간장, 참치액을 넣어 수분이 줄 때까지 볶습니다.",
+      "김치가 자작해지면 도톰하게 썬 두부를 한쪽에 올리고 뚜껑을 덮어 약불에서 5분 정도 데웁니다.",
+      "김치와 두부를 함께 담습니다. 통깨는 취향대로 뿌립니다."
+    ],
+    "videoId": "TNvShfSntRU"
+  },
+  {
+    "id": 12,
+    "title": "대파 간장 볶음밥",
+    "description": "대파 향을 먼저 내서 볶는 간장밥",
+    "minutes": 10,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "대파", "qty": 30, "unit": "g" },
+      { "name": "밥", "qty": 180, "unit": "g" },
+      { "name": "달걀", "qty": 1, "unit": "개" },
+      { "name": "간장", "qty": 10, "unit": "ml" },
+      { "name": "식용유", "qty": 10, "unit": "ml" },
+      { "name": "참기름", "qty": 5, "unit": "ml" }
+    ],
+    "optionalIngredients": [
+      "소금",
+      "후추"
+    ],
+    "steps": [
+      "식용유를 두른 팬에서 송송 썬 대파를 볶아 향을 냅니다.",
+      "밥과 간장을 넣어 볶은 뒤 밥을 한쪽으로 밀고 빈 곳에 달걀을 풀어 익힙니다. 달걀이 익으면 밥과 섞습니다.",
+      "불을 끄고 참기름을 섞습니다. 소금과 후추는 취향대로 더합니다."
+    ],
+    "videoId": "LsTTdPGVSqU",
+    "sourceUrl": "https://www.10000recipe.com/recipe/6985758"
+  },
+  {
+    "id": 13,
+    "title": "감자 우유수프",
+    "description": "감자를 으깨 만드는 따뜻한 수프",
+    "minutes": 20,
+    "difficulty": "보통",
+    "ingredients": [
+      { "name": "감자", "qty": 180, "unit": "g" },
+      { "name": "양파", "qty": 50, "unit": "g" },
+      { "name": "우유", "qty": 300, "unit": "ml" },
+      { "name": "버터", "qty": 5, "unit": "g" },
+      { "name": "소금", "qty": 1, "unit": "g" }
+    ],
+    "steps": [
+      "감자를 속까지 익힙니다. 양파는 얇게 썰어 버터에 볶습니다.",
+      "감자와 양파를 우유 일부와 함께 곱게 갈아 냄비에 옮깁니다.",
+      "남은 우유로 농도를 맞추고, 바닥이 눋지 않게 저으며 약불에서 데웁니다. 소금으로 간합니다."
+    ],
+    "videoId": "59DhUE4lufM",
+    "sourceUrl": "https://www.10000recipe.com/recipe/6890599"
+  },
+  {
+    "id": 14,
+    "title": "양파 달걀 덮밥",
+    "description": "양파를 부드럽게 익혀 올린 덮밥",
+    "minutes": 13,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "양파", "qty": 80, "unit": "g" },
+      { "name": "달걀", "qty": 2, "unit": "개" },
+      { "name": "밥", "qty": 180, "unit": "g" },
+      { "name": "간장", "qty": 20, "unit": "ml" },
+      { "name": "맛술", "qty": 20, "unit": "ml" },
+      { "name": "설탕", "qty": 8, "unit": "g" }
+    ],
+    "steps": [
+      "간장, 맛술, 설탕, 물 80ml를 팬에 섞고 채 썬 양파를 넣습니다.",
+      "양파가 부드러워지면 풀어 둔 달걀을 둘러 붓고 뚜껑을 덮어 익힙니다.",
+      "양파와 달걀에 조림 국물을 곁들여 밥에 올립니다."
+    ],
+    "videoId": "lMWHCCfz6xk",
+    "sourceUrl": "https://www.10000recipe.com/recipe/6920148"
+  },
+  {
+    "id": 15,
+    "title": "감자 간장조림",
+    "description": "작은 감자 조각을 간장에 조린 반찬",
+    "minutes": 20,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "감자", "qty": 150, "unit": "g" },
+      { "name": "간장", "qty": 15, "unit": "ml" },
+      { "name": "물엿", "qty": 15, "unit": "ml" },
+      { "name": "설탕", "qty": 5, "unit": "g" },
+      { "name": "식용유", "qty": 7.5, "unit": "ml" },
+      { "name": "다진 마늘", "qty": 1, "unit": "g" }
+    ],
+    "optionalIngredients": [
+      "통깨"
+    ],
+    "steps": [
+      "감자를 깍둑 썰어 헹군 뒤 물기를 닦습니다. 식용유를 두른 팬에서 겉면을 먼저 볶습니다.",
+      "간장, 물엿, 설탕, 다진 마늘, 물 60ml를 넣고 끓입니다. 끓으면 중불에서 감자가 익고 소스가 자작해질 때까지 조립니다.",
+      "감자가 부서지지 않게 조심히 뒤적입니다. 통깨는 취향대로 뿌립니다."
+    ],
+    "videoId": "BWilQHs2R3U",
+    "sourceUrl": "https://www.10000recipe.com/recipe/7058537"
+  },
+  {
+    "id": 16,
+    "title": "참치 두부부침",
+    "description": "으깬 두부와 참치로 만드는 작은 부침",
+    "minutes": 18,
+    "difficulty": "보통",
+    "ingredients": [
+      { "name": "참치", "qty": 80, "unit": "g" },
+      { "name": "두부", "qty": 100, "unit": "g" },
+      { "name": "달걀", "qty": 1, "unit": "개" },
+      { "name": "밀가루", "qty": 15, "unit": "g" },
+      { "name": "감자전분", "qty": 8, "unit": "g" },
+      { "name": "식용유", "qty": 15, "unit": "ml" },
+      { "name": "소금", "qty": 1, "unit": "g" }
+    ],
+    "steps": [
+      "두부를 으깨 물기를 짜고 참치는 캔 기름을 뺍니다.",
+      "달걀, 밀가루, 감자전분, 소금을 넣어 반죽합니다. 잘게 썬 채소가 있으면 조금 섞어도 좋습니다.",
+      "식용유를 두른 팬에 반죽을 한 숟가락씩 올리고 양면이 노릇해지고 속이 익을 때까지 부칩니다."
+    ],
+    "videoId": "QAJvAwYh81A",
+    "sourceUrl": "https://www.10000recipe.com/recipe/6920139"
+  },
+  {
+    "id": 17,
+    "title": "김치 달걀국",
+    "description": "김치의 신맛과 달걀이 어우러진 빠른 국",
+    "minutes": 11,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "김치", "qty": 70, "unit": "g" },
+      { "name": "달걀", "qty": 1, "unit": "개" },
+      { "name": "대파", "qty": 15, "unit": "g" },
+      { "name": "양파", "qty": 30, "unit": "g" },
+      { "name": "식용유", "qty": 5, "unit": "ml" },
+      { "name": "다진 마늘", "qty": 4, "unit": "g" },
+      { "name": "고춧가루", "qty": 4, "unit": "g" },
+      { "name": "멸치다시마육수", "qty": 300, "unit": "ml" },
+      { "name": "참치액", "qty": 5, "unit": "ml" },
+      { "name": "국간장", "qty": 5, "unit": "ml" }
+    ],
+    "optionalIngredients": [
+      "청양고추"
+    ],
+    "steps": [
+      "식용유를 두르고 대파, 양파, 다진 마늘을 볶습니다. 김치와 고춧가루를 넣어 잠깐 더 볶습니다.",
+      "육수를 붓고 참치액과 국간장으로 간합니다. 칼칼하게 먹고 싶으면 청양고추를 조금 넣습니다.",
+      "국이 끓으면 푼 달걀을 둘러 넣어 익힙니다."
+    ],
+    "videoId": "zbJj3jGnrd4"
+  },
+  {
+    "id": 18,
+    "title": "돼지고기 양파 덮밥",
+    "description": "돼지고기와 양파를 볶아 올리는 덮밥",
+    "minutes": 18,
+    "difficulty": "보통",
+    "ingredients": [
+      { "name": "돼지고기", "qty": 100, "unit": "g" },
+      { "name": "양파", "qty": 60, "unit": "g" },
+      { "name": "밥", "qty": 180, "unit": "g" },
+      { "name": "간장", "qty": 20, "unit": "ml" },
+      { "name": "맛술", "qty": 20, "unit": "ml" },
+      { "name": "설탕", "qty": 8, "unit": "g" },
+      { "name": "다진 마늘", "qty": 5, "unit": "g" },
+      { "name": "참기름", "qty": 7.5, "unit": "ml" }
+    ],
+    "optionalIngredients": [
+      "쪽파",
+      "통깨"
+    ],
+    "steps": [
+      "간장, 맛술, 설탕, 다진 마늘, 참기름을 섞어 얇게 썬 돼지고기에 버무립니다.",
+      "팬에 고기와 양파를 넣어 볶습니다. 양념이 너무 빨리 줄면 물을 조금 넣고 고기가 속까지 익을 때까지 볶습니다.",
+      "뜨거운 밥에 고기와 양파를 올립니다. 쪽파나 통깨는 취향대로 곁들입니다."
+    ],
+    "videoId": "lv-yuQGi4YA",
+    "sourceUrl": "https://www.10000recipe.com/recipe/6989582"
+  },
+  {
+    "id": 19,
+    "title": "감자 달걀국",
+    "description": "얇은 감자가 들어간 담백한 국",
+    "minutes": 17,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "감자", "qty": 120, "unit": "g" },
+      { "name": "달걀", "qty": 1, "unit": "개" },
+      { "name": "대파", "qty": 10, "unit": "g" },
+      { "name": "양파", "qty": 25, "unit": "g" },
+      { "name": "멸치다시마육수", "qty": 300, "unit": "ml" },
+      { "name": "국간장", "qty": 3, "unit": "ml" },
+      { "name": "다진 마늘", "qty": 2, "unit": "g" },
+      { "name": "소금", "qty": 1, "unit": "g" }
+    ],
+    "steps": [
+      "육수에 감자를 넣어 부드러워질 때까지 끓입니다. 채 썬 양파, 다진 마늘, 국간장을 넣습니다.",
+      "달걀을 살짝 풀어 국에 둘러 붓습니다. 달걀이 익으면 대파를 넣고 소금으로 간합니다."
+    ],
+    "videoId": "C_UFUvcYsCo",
+    "sourceUrl": "https://wtable.co.kr/recipes/mYVYM4EoaqugKRVyZxd8kMSG"
+  },
+  {
+    "id": 20,
+    "title": "두부 대파덮밥",
+    "description": "으깬 두부를 대파와 볶아 올린 덮밥",
+    "minutes": 14,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "두부", "qty": 150, "unit": "g" },
+      { "name": "대파", "qty": 20, "unit": "g" },
+      { "name": "밥", "qty": 180, "unit": "g" },
+      { "name": "간장", "qty": 15, "unit": "ml" },
+      { "name": "맛술", "qty": 15, "unit": "ml" },
+      { "name": "올리고당", "qty": 7.5, "unit": "ml" },
+      { "name": "다시마", "qty": 2, "unit": "g" },
+      { "name": "들기름", "qty": 10, "unit": "ml" },
+      { "name": "감자전분", "qty": 10, "unit": "g" }
+    ],
+    "steps": [
+      "물 80ml에 다시마를 넣어 끓이고 다시마는 건집니다. 간장, 맛술, 올리고당을 넣어 조림 양념을 만듭니다.",
+      "물기를 닦은 두부에 감자전분을 얇게 묻혀 들기름에 앞뒤로 굽습니다.",
+      "양념을 붓고 자작해질 때까지 졸입니다. 밥 위에 두부와 양념을 올리고 송송 썬 대파를 얹습니다."
+    ],
+    "videoId": "Y25eqYBIxSM",
+    "sourceUrl": "https://www.10000recipe.com/recipe/7024689"
+  },
+  {
+    "id": 21,
+    "title": "어묵감자볶음",
+    "description": "감자와 어묵에 간장 양념을 입힌 반찬",
+    "minutes": 18,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "어묵", "qty": 70, "unit": "g" },
+      { "name": "감자", "qty": 70, "unit": "g" },
+      { "name": "양파", "qty": 30, "unit": "g" },
+      { "name": "대파", "qty": 10, "unit": "g" },
+      { "name": "식용유", "qty": 5, "unit": "ml" },
+      { "name": "간장", "qty": 8, "unit": "ml" },
+      { "name": "설탕", "qty": 3, "unit": "g" },
+      { "name": "다진 마늘", "qty": 2, "unit": "g" }
+    ],
+    "steps": [
+      "감자는 얇게 썰고 어묵은 한입 크기로 자릅니다.",
+      "팬에 기름을 두르고 마늘과 감자를 볶다가 어묵, 양파를 넣습니다.",
+      "물 40ml와 간장, 설탕을 넣고 감자가 익을 때까지 졸인 뒤 대파를 섞습니다."
+    ],
+    "videoId": "mo8ogr40m4o"
+  },
+  {
+    "id": 22,
+    "title": "감자짜글이",
+    "description": "감자와 통조림 햄을 자작하게 끓인 찌개",
+    "minutes": 30,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "감자", "qty": 150, "unit": "g" },
+      { "name": "통조림 햄", "qty": 60, "unit": "g" },
+      { "name": "양파", "qty": 40, "unit": "g" },
+      { "name": "대파", "qty": 10, "unit": "g" },
+      { "name": "고추장", "qty": 8, "unit": "g" },
+      { "name": "된장", "qty": 3, "unit": "g" },
+      { "name": "고춧가루", "qty": 2, "unit": "g" },
+      { "name": "간장", "qty": 5, "unit": "ml" },
+      { "name": "다진 마늘", "qty": 3, "unit": "g" }
+    ],
+    "steps": [
+      "냄비에 도톰하게 썬 감자와 양파를 깔고 으깬 햄을 얹습니다.",
+      "물 180ml에 고추장, 된장, 고춧가루, 간장, 마늘을 풀어 붓습니다.",
+      "끓기 시작하면 불을 줄여 감자가 포슬포슬해질 때까지 익히고 대파를 넣습니다."
+    ],
+    "videoId": "7gOIqJ_xRW0"
+  },
+  {
+    "id": 23,
+    "title": "오이무침",
+    "description": "한 끼 분량만 바로 무쳐 아삭하게 먹는 반찬",
+    "minutes": 8,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "오이", "qty": 100, "unit": "g" },
+      { "name": "양파", "qty": 20, "unit": "g" },
+      { "name": "고추장", "qty": 8, "unit": "g" },
+      { "name": "고춧가루", "qty": 2, "unit": "g" },
+      { "name": "식초", "qty": 5, "unit": "ml" },
+      { "name": "설탕", "qty": 3, "unit": "g" },
+      { "name": "다진 마늘", "qty": 2, "unit": "g" }
+    ],
+    "steps": [
+      "오이는 반달 모양으로 썰고 양파는 얇게 채 썹니다.",
+      "고추장에 고춧가루, 식초, 설탕, 마늘을 섞습니다.",
+      "먹기 직전에 채소와 양념을 가볍게 버무립니다."
+    ],
+    "videoId": "jW0u7aMTXZQ"
+  },
+  {
+    "id": 24,
+    "title": "콩나물국",
+    "description": "콩나물 한 줌으로 끓이는 맑은 국",
+    "minutes": 15,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "콩나물", "qty": 90, "unit": "g" },
+      { "name": "대파", "qty": 10, "unit": "g" },
+      { "name": "국간장", "qty": 4, "unit": "ml" },
+      { "name": "다진 마늘", "qty": 2, "unit": "g" },
+      { "name": "소금", "qty": 1, "unit": "g" }
+    ],
+    "steps": [
+      "콩나물을 흐르는 물에 헹궈 껍질을 골라냅니다.",
+      "냄비에 물 350ml를 끓여 콩나물과 마늘을 넣고 뚜껑을 연 채 줄기가 익을 때까지 끓입니다.",
+      "국간장과 소금으로 간을 맞추고 대파를 넣어 한소끔 끓입니다."
+    ],
+    "videoId": "tBKBrczbSAU"
+  },
+  {
+    "id": 25,
+    "title": "떡볶이",
+    "description": "떡과 어묵에 매콤달콤한 양념이 배는 분식",
+    "minutes": 20,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "떡볶이떡", "qty": 150, "unit": "g" },
+      { "name": "어묵", "qty": 40, "unit": "g" },
+      { "name": "대파", "qty": 15, "unit": "g" },
+      { "name": "고추장", "qty": 15, "unit": "g" },
+      { "name": "고춧가루", "qty": 3, "unit": "g" },
+      { "name": "간장", "qty": 5, "unit": "ml" },
+      { "name": "설탕", "qty": 8, "unit": "g" }
+    ],
+    "steps": [
+      "딱딱한 떡은 물에 불리고 어묵은 먹기 좋게 자릅니다.",
+      "물 230ml에 고추장, 고춧가루, 간장, 설탕을 풀고 끓입니다.",
+      "떡과 어묵을 넣고 바닥을 저어 가며 졸입니다. 떡이 부드러워지면 대파를 넣습니다."
+    ],
+    "videoId": "09iZTds4540"
+  },
+  {
+    "id": 26,
+    "title": "간장 비빔국수",
+    "description": "오이채를 얹은 맵지 않은 한 그릇 국수",
+    "minutes": 12,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "소면", "qty": 90, "unit": "g" },
+      { "name": "오이", "qty": 35, "unit": "g" },
+      { "name": "간장", "qty": 12, "unit": "ml" },
+      { "name": "설탕", "qty": 4, "unit": "g" },
+      { "name": "참기름", "qty": 5, "unit": "ml" }
+    ],
+    "steps": [
+      "오이를 곱게 채 썰고 간장에 설탕과 참기름을 섞습니다.",
+      "소면을 포장의 시간에 맞춰 삶고 찬물에 헹궈 물기를 뺍니다.",
+      "면에 양념을 조금씩 넣어 비빈 뒤 오이채를 올립니다."
+    ],
+    "videoId": "-QxrxIoO7yg"
+  },
+  {
+    "id": 27,
+    "title": "소고기 미역국",
+    "description": "불린 미역과 소고기를 볶아 깊은 맛을 내는 국",
+    "minutes": 40,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "건미역", "qty": 4, "unit": "g" },
+      { "name": "소고기", "qty": 50, "unit": "g" },
+      { "name": "참기름", "qty": 4, "unit": "ml" },
+      { "name": "국간장", "qty": 5, "unit": "ml" },
+      { "name": "다진 마늘", "qty": 2, "unit": "g" },
+      { "name": "소금", "qty": 1, "unit": "g" }
+    ],
+    "steps": [
+      "건미역을 물에 충분히 불려 헹군 뒤 먹기 좋게 자릅니다.",
+      "냄비에 참기름과 잘게 썬 소고기를 넣어 볶다가 미역과 국간장을 넣어 섞습니다.",
+      "물 350ml를 붓고 끓으면 중약불에서 20분가량 끓입니다. 마늘과 소금으로 간을 맞춥니다."
+    ],
+    "videoId": "qNGMArRdbUc"
+  },
+  {
+    "id": 28,
+    "title": "순두부찌개",
+    "description": "다진 돼지고기와 순두부로 끓이는 얼큰한 찌개",
+    "minutes": 20,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "순두부", "qty": 180, "unit": "g" },
+      { "name": "돼지고기", "qty": 40, "unit": "g" },
+      { "name": "양파", "qty": 30, "unit": "g" },
+      { "name": "대파", "qty": 10, "unit": "g" },
+      { "name": "식용유", "qty": 5, "unit": "ml" },
+      { "name": "고춧가루", "qty": 4, "unit": "g" },
+      { "name": "간장", "qty": 7, "unit": "ml" },
+      { "name": "다진 마늘", "qty": 3, "unit": "g" },
+      { "name": "소금", "qty": 1, "unit": "g" }
+    ],
+    "steps": [
+      "기름을 두른 냄비에 다진 대파와 양파, 잘게 썬 돼지고기를 넣어 볶습니다.",
+      "고기가 익으면 약불에서 고춧가루를 잠깐 섞고 물 160ml와 간장, 마늘을 넣습니다.",
+      "끓어오르면 순두부를 큼직하게 떠 넣고 속까지 뜨거워지도록 끓인 뒤 소금으로 간합니다."
+    ],
+    "videoId": "21j8SASqLJU"
+  },
+  {
+    "id": 29,
+    "title": "김치전",
+    "description": "남은 신김치를 얇고 바삭하게 부치는 전",
+    "minutes": 15,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "김치", "qty": 100, "unit": "g" },
+      { "name": "부침가루", "qty": 50, "unit": "g" },
+      { "name": "식용유", "qty": 12, "unit": "ml" }
+    ],
+    "steps": [
+      "잘게 썬 김치에 부침가루와 찬물 약 45ml를 넣어 반죽합니다.",
+      "기름을 두르고 달군 팬에 반죽을 작은 원으로 얇게 펼칩니다.",
+      "가장자리가 노릇해지고 윗면이 굳기 시작하면 뒤집어 반대쪽도 바삭하게 굽습니다."
+    ],
+    "videoId": "FFhNt1dW8ys"
+  },
+  {
+    "id": 30,
+    "title": "콩나물무침",
+    "description": "데친 콩나물에 참기름 향을 입힌 반찬",
+    "minutes": 12,
+    "difficulty": "쉬움",
+    "ingredients": [
+      { "name": "콩나물", "qty": 100, "unit": "g" },
+      { "name": "대파", "qty": 5, "unit": "g" },
+      { "name": "다진 마늘", "qty": 2, "unit": "g" },
+      { "name": "참기름", "qty": 4, "unit": "ml" },
+      { "name": "소금", "qty": 1, "unit": "g" }
+    ],
+    "steps": [
+      "씻은 콩나물을 끓는 물에 넣어 줄기가 익고 아삭함이 남을 때까지 데칩니다.",
+      "체에 건져 물기를 빼고 한 김 식힙니다.",
+      "잘게 썬 대파와 마늘, 참기름, 소금을 넣고 가볍게 무칩니다."
+    ],
+    "videoId": "qSjqFTsdi9g"
+  }
+]

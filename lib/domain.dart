@@ -4,8 +4,10 @@ const units = ['g', 'kg', 'ml', 'L', '개'];
 const locations = ['냉장', '냉동', '실온'];
 const commonNames = ['달걀', '두부', '대파', '김치', '밥', '간장', '소금', '양파', '돼지고기', '참치', '감자', '우유'];
 
+String searchText(String value) => value.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+
 String nameKey(String value) {
-  final key = value.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+  final key = searchText(value);
   return const {'계란': '달걀', '파': '대파', '쌀밥': '밥', '참치캔': '참치'}[key] ?? key;
 }
 
@@ -75,14 +77,16 @@ class ShoppingItem {
 class Recipe {
   const Recipe({required this.id, required this.title, required this.description,
     required this.needs, required this.steps, required this.minutes, required this.difficulty,
-    this.builtIn = false, this.photo, this.bookmark = false, this.video});
+    this.builtIn = false, this.photo, this.bookmark = false, this.video,
+    this.sourceUrl, this.optionalIngredients = const []});
   final int id;
   final String title, description, difficulty;
   final List<MaterialAmount> needs;
   final List<String> steps;
   final int minutes;
   final bool builtIn, bookmark;
-  final String? photo, video;
+  final String? photo, video, sourceUrl;
+  final List<String> optionalIngredients;
 }
 
 List<MaterialAmount> groupAmounts(Iterable<MaterialAmount> rows) {

@@ -3,18 +3,56 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+
+import 'domain.dart';
 
 typedef ChatMessage = ({String text, bool fromUser});
+
+final _dishMarker = RegExp(r'\[\[([^\[\]\r\n]{1,60})\]\]');
+String _dishKey(String text) => searchText(text).replaceAll('계란', '달걀');
+
+Map<String, Recipe?> _relatedDishes(
+  List<Recipe> recipes,
+  String question,
+  String answer,
+) {
+  final catalog = {
+    for (final recipe in recipes) _dishKey(recipe.title): recipe,
+  };
+  final matches = <String, Recipe?>{};
+  void add(String name) {
+    final key = _dishKey(name);
+    if (key.isEmpty || matches.length >= 3) return;
+    final recipe = catalog[key];
+    matches[recipe?.title ?? name] = recipe;
+  }
+
+  for (final marker in _dishMarker.allMatches(answer)) {
+    add(marker.group(1)!.trim());
+  }
+  for (final text in [answer, question]) {
+    final normalized = _dishKey(text);
+    for (final recipe in recipes) {
+      if (normalized.contains(_dishKey(recipe.title))) add(recipe.title);
+    }
+  }
+  return matches;
+}
 
 class FoodChatPage extends StatefulWidget {
   const FoodChatPage({
     super.key,
     required this.endpoint,
     required this.messages,
+    required this.recipes,
+    required this.onOpenRecipe,
   });
 
   final Uri endpoint;
   final List<ChatMessage> messages;
+  final List<Recipe> recipes;
+  final ValueChanged<Recipe> onOpenRecipe;
 
   @override
   State<FoodChatPage> createState() => _FoodChatPageState();
@@ -25,6 +63,80 @@ class _FoodChatPageState extends State<FoodChatPage> {
   final client = http.Client();
   String? pendingQuestion;
   bool get sending => pendingQuestion != null;
+
+  Future<void> searchVideo(String dish) async {
+    final url = Uri.https('www.youtube.com', '/results', {
+      'search_query': '$dish 만드는 법',
+    });
+    try {
+      if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
+    } catch (_) {
+      // A device without a URL handler can reject this request.
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('YouTube를 열지 못했어요.')));
+    }
+  }
+
+  Widget replyBubble(List<ChatMessage> messages, int index) {
+    final answer = messages[index].text;
+    final question = index > 0 ? messages[index - 1].text : '';
+    var dishes = _relatedDishes(widget.recipes, question, answer);
+    if (dishes.isEmpty &&
+        index >= 3 &&
+        RegExp(r'^(그|이|위|해당|조리|요리|유튜브|영상|동영상)').hasMatch(question) &&
+        RegExp(r'영상|유튜브').hasMatch(question)) {
+      dishes = _relatedDishes(
+        widget.recipes,
+        messages[index - 3].text,
+        messages[index - 2].text,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SelectableText(
+          answer.replaceAllMapped(_dishMarker, (m) => m.group(1)!),
+        ),
+        if (dishes.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final entry in dishes.entries)
+                ActionChip(
+                  avatar: Icon(
+                    entry.value == null
+                        ? Icons.open_in_new
+                        : Icons.menu_book_outlined,
+                    size: 18,
+                  ),
+                  label: Text(
+                    entry.value == null
+                        ? '${entry.key} · YouTube 검색'
+                        : entry.value!.video != null
+                        ? '${entry.key} · 조리 영상 보기'
+                        : '${entry.key} · 레시피 보기',
+                  ),
+                  onPressed: () {
+                    final recipe = entry.value;
+                    if (recipe == null) {
+                      searchVideo(entry.key);
+                    } else {
+                      widget.onOpenRecipe(recipe);
+                    }
+                  },
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 
   @override
   void dispose() {
@@ -144,7 +256,8 @@ class _FoodChatPageState extends State<FoodChatPage> {
                         padding: const EdgeInsets.all(16),
                         itemCount: messages.length,
                         itemBuilder: (_, index) {
-                          final message = messages[messages.length - 1 - index];
+                          final position = messages.length - 1 - index;
+                          final message = messages[position];
                           return Align(
                             alignment: message.fromUser
                                 ? Alignment.centerRight
@@ -159,7 +272,9 @@ class _FoodChatPageState extends State<FoodChatPage> {
                                     : theme.colorScheme.surfaceContainerHighest,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: SelectableText(message.text),
+                              child: message.fromUser
+                                  ? SelectableText(message.text)
+                                  : replyBubble(messages, position),
                             ),
                           );
                         },
